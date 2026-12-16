@@ -596,7 +596,7 @@ function load(){
   if(!d.pl1){   // prix clients La Tortue (flyer nov. 2026)
     const P = {OWD:['Open Water Diver',21000,3,6,''], AOWD:['Advanced Open Water Diver',17000,2,5,''], NTD:['Night Training Dive',2900,'',1,'For divers without night dive experience'],
       Rescue:['Rescue Diver',19500,3,4,''], 'React Right':['React Right',8500,'','',''], 'Rescue + React Right':['Rescue Diver Pack (Rescue + React Right)',25000,3,4,''],
-      DM:['Divemaster','','','',''], TS:['Try Scuba',3000,'½',1,'No experience required · photos & videos +2,000'], Refresh:['Refresh',2700,'','','After an extended time without diving'],
+      DM:['Divemaster',67500,'','',''], TS:['Try Scuba',3000,'½',1,'photos & videos +2,000'], Refresh:['Refresh',2700,'','','After an extended time without diving'],
       Deep:['Deep Diving',14000,2,3,''], Nitrox:['Enriched Air Nitrox',8500,1,'','(1 dive optional)'],
       'Night & Visibility':['Night & Visibility','','',2,''], 'Perfect Buoyancy':['Perfect Buoyancy','','',2,''], 'Computer Diving':['Computer Diving','','','','Theory 3 to 6 h'], Navigation:['Navigation','','',2,'']};
     d.centers.forEach(ce=>{
@@ -692,6 +692,8 @@ function load(){
       if(v[2]!==null) r.cdays = v[2]; }));
     d.spe3 = 1;
   }
+  if(!d.dm1){ d.centers.forEach(ce=>{ if(!/tortue/i.test(ce.name||'')) return; const r=(ce.courseRates||[]).find(x=>x.code==='DM'); if(r && (r.cp===''||r.cp==null)) r.cp=67500; }); d.dm1=1; }
+  if(!d.ts2){ d.centers.forEach(ce=>(ce.courseRates||[]).forEach(r=>{ if(r.code==='TS' && r.cnote==='No experience required · photos & videos +2,000') r.cnote='photos & videos +2,000'; })); d.ts2=1; }
   if(!d.courses) d.courses = [];
   if(!d.notes) d.notes = {};
   if(!d.students) d.students = [];
@@ -912,16 +914,18 @@ function renderPrices(){
   const num = (v,on,ph) => `<input type="${ph==='½'?'text':'number'}" inputmode="${ph==='½'?'text':'numeric'}" value="${esc(v??'')}" placeholder="${ph||''}" onchange="${on}">`;
   const grp = g => {
     const L = db.courseRates.map((r,i)=>({r,i})).filter(({r})=>(r.group==='Spécialités'?'Spécialités':'Courses')===g && (pEdit || g!=='Spécialités' || (r.cp!=='' && r.cp!=null)));
-    const rows = L.map(({r,i},n)=>{
-      const pr = plPrice(r.cp), sub = plSub(r);
-      const hdr = g==='Spécialités' && (n===0 || catOf(L[n-1].r)!==catOf(r)) ? `<div class="small" style="font-weight:700;margin:10px 0 2px">${SPE_CATS[catOf(r)][0]} ${SPE_CATS[catOf(r)][1]}</div>` : '';
+    const one = ({r,i})=>{
+      const pr = plPrice(r.cp), sub = plSub(r), hdr='';
       if(!pEdit) return hdr+`<div class="pl-row"><i class="pl-bar" style="background:${r.color}"></i><div class="pl-main"><div class="pl-name">${esc(r.cname||r.code)}</div>${sub?`<div class="pl-sub">${sub.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}</div>`:''}</div><div class="pl-price ${pr?'':'na'}">${pr||EN('plTbd')}</div></div>`;
       return hdr+`<div class="pl-row" style="display:block"><b>${esc(r.code)}</b>
         <label>${tr('plName')}</label><input value="${esc(r.cname||'')}" onchange="setCP(${i},'cname',this.value)">
         <div class="pl-edit"><div><label>${tr('plPriceL')} (${CUR()})</label>${num(r.cp,`setCP(${i},'cp',this.value===''?'':+this.value)`)}</div><div><label>${tr('plDives')}</label><input value="${esc(r.cdives??'')}" placeholder="3" onchange="setCP(${i},'cdives',this.value.trim())"></div></div>
         <div class="pl-edit" style="grid-template-columns:1fr"><div><label>${tr('lDays')}</label><input value="${esc(r.cdays??'')}" placeholder="2" onchange="setCP(${i},'cdays',this.value.trim())"></div></div>
         <label>${tr('plNoteL')}</label><input value="${esc(r.cnote||'')}" onchange="setCP(${i},'cnote',this.value)"></div>`;
-    }).join('');
+    };
+    const rows = g!=='Spécialités' ? L.map(one).join('') :
+      SPE_CATS.map(([ic,name],k)=>{ const C=L.filter(o=>catOf(o.r)===k); if(!C.length) return ''; const o=plOpen.has(k);
+        return `<button class="pz" onclick="togPlCat(${k})"><span>${ic} ${name}</span><span class="n">${C.length} ${o?'▴':'▾'}</span></button>` + (o ? C.map(one).join('') : ''); }).join('');
     return `<div class="card"><h2 class="pl-sec">${g==='Spécialités'?'⭐':'🎓'} ${g==='Spécialités'?'Specialties':'Courses'}</h2>${rows||`<p class="small">${tr('noData')}</p>`}</div>`;
   };
   const ex = ce.extras||[];
@@ -938,6 +942,8 @@ function renderPrices(){
   document.getElementById('plBody').innerHTML = grp('Courses') + grp('Spécialités') +
     `<div class="card"><h2 class="pl-sec">🤿 ${EN('plExtras')}</h2>${exRows||`<p class="small">${tr('noData')}</p>`}${pEdit?`<button class="ghost" style="margin-top:8px" onclick="addEx()">${tr('plAddEx')}</button>`:''}</div>` + notes;
 }
+const plOpen = new Set();
+function togPlCat(k){ plOpen.has(k)?plOpen.delete(k):plOpen.add(k); renderPrices(); }
 function setCP(i,f,v){ db.courseRates[i][f]=v; save(); renderPrices(); }
 function setEx(i,f,v){ ACT().extras[i][f]=v; save(); renderPrices(); }
 function addEx(){ const ce=ACT(); (ce.extras=ce.extras||[]).push({name:tr('plNewEx'),price:'',plus:false,note:''}); save(); renderPrices(); }
@@ -1454,7 +1460,7 @@ function _renderRates(){
     `<h3 style="margin:12px 0 4px;font-size:14px;color:var(--pri2)">${gName('Courses')}</h3><div>${all.filter(o=>o.r.group!=='Spécialités').map(o=>cRow(o.r,o.i)).join('')}</div>
      <button class="ghost" style="margin-top:6px" onclick="addC('Courses')">${tr('addCourseRate')}</button>
      <h3 style="margin:16px 0 4px;font-size:14px;color:var(--pri2)">${gName('Spécialités')}</h3>` +
-    SPE_CATS.map(([ic,name],k)=>{ const L=all.filter(o=>o.r.group==='Spécialités' && catOf(o.r)===k), o=setSpeOpen.has(k);
+    SPE_CATS.map(([ic,name],k)=>{ const L=all.filter(o=>o.r.group==='Spécialités' && catOf(o.r)===k), o=setSpeOpen.has(k); if(!L.length && k===6) return '';
       return `<button class="pz" onclick="togSetSpe(${k})"><span>${ic} ${name}</span><span class="n">${L.length} ${o?'▴':'▾'}</span></button>` +
         (o ? `<div style="margin-top:6px">${L.map(x=>cRow(x.r,x.i)).join('')}</div><button class="ghost" style="margin:6px 0 8px" onclick="addC('Spécialités',${k})">${tr('addSpe')}</button>` : ''); }).join('');
   document.getElementById('rates').innerHTML = db.rates.map((r,i)=>`
@@ -1500,7 +1506,7 @@ function renderSpeList(){
   const el=document.getElementById('speList');
   if(q){ const R=L.filter(r=>norm(r.code).includes(q));
     el.innerHTML = R.map(r=>`<button class="pres" onclick="chooseSpe(${JSON.stringify(r.code).replace(/"/g,'&quot;')})"><span>${esc(r.code)}</span><span class="ztag">${SPE_CATS[catOf(r)][0]}</span></button>`).join('') || `<p class="small">${tr('noMatch')}</p>`; return; }
-  el.innerHTML = SPE_CATS.map(([ic,name],k)=>{ const R=L.filter(r=>catOf(r)===k); if(!R.length && k!==6) return ''; const o=speOpen.has(k);
+  el.innerHTML = SPE_CATS.map(([ic,name],k)=>{ const R=L.filter(r=>catOf(r)===k); if(!R.length) return ''; const o=speOpen.has(k);
     return `<button class="pz" onclick="togSpeCat(${k})"><span>${ic} ${name}</span><span class="n">${R.length} ${o?'▴':'▾'}</span></button>` + (o?`<div class="chips">${R.map(chip).join('') || `<span class="small">${tr('uniqueHelp')}</span>`}</div>`:''); }).join('');
 }
 
