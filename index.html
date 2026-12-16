@@ -925,7 +925,7 @@ function renderPrices(){
         <div class="pl-edit" style="grid-template-columns:1fr"><div><label>${tr('lDays')}</label><input value="${esc(r.cdays??'')}" placeholder="2" onchange="setCP(${i},'cdays',this.value.trim())"></div></div>
         <label>${tr('plNoteL')}</label><input value="${esc(r.cnote||'')}" onchange="setCP(${i},'cnote',this.value)"></div>`;
     };
-    const rows = g!=='Spécialités' ? L.map(one).join('') :
+    const rows = g!=='Spécialités' ? [...L].sort((a,b)=>plOrd(a.r)-plOrd(b.r)).map(one).join('') :
       SPE_CATS.map(([ic,name],k)=>{ const C=L.filter(o=>catOf(o.r)===k); if(!C.length) return ''; const o=plOpen.has(k);
         return `<button class="pz" onclick="togPlCat(${k})"><span>${ic} ${name}</span><span class="n">${C.length} ${o?'▴':'▾'}</span></button>` + (o ? C.map(one).join('') : ''); }).join('');
     return `<div class="card"><h2 class="pl-sec">${g==='Spécialités'?'⭐':'🎓'} ${g==='Spécialités'?'Specialties':'Courses'}</h2>${rows||`<p class="small">${tr('noData')}</p>`}</div>`;
@@ -945,6 +945,9 @@ function renderPrices(){
     `<div class="card"><h2 class="pl-sec">🤿 ${EN('plExtras')}</h2>${exRows||`<p class="small">${tr('noData')}</p>`}${pEdit?`<button class="ghost" style="margin-top:8px" onclick="addEx()">${tr('plAddEx')}</button>`:''}</div>` + notes;
 }
 const plOpen = new Set();
+// ordre des cours dans la liste de tarifs (indépendant de l'ordre des menus)
+const PL_ORDER = ['TS','Refresh','OWD','AOWD','Rescue','React Right','Rescue + React Right','DM','NTD'];
+const plOrd = r => { const i=PL_ORDER.indexOf(r.code); return i<0 ? 99 : i; };
 function togPlCat(k){ plOpen.has(k)?plOpen.delete(k):plOpen.add(k); renderPrices(); }
 function setCP(i,f,v){ db.courseRates[i][f]=v; save(); renderPrices(); }
 function setEx(i,f,v){ ACT().extras[i][f]=v; save(); renderPrices(); }
@@ -953,7 +956,7 @@ async function delEx(i){ const ce=ACT(); if(await ask(tr('askDel',ce.extras[i].n
 function setCeNote(f,v){ ACT()[f]=v.trim(); save(); }
 async function copyPrices(){
   const ce=ACT(), line=(n,p,sub)=>`• ${n} — ${p||EN('plTbd')}${sub?` · ${sub}`:''}`;
-  const sec = g => db.courseRates.filter(r=>(r.group==='Spécialités'?'Spécialités':'Courses')===g && (g!=='Spécialités' || (r.cp!=='' && r.cp!=null))).map(r=>line(r.cname||r.code, plPrice(r.cp), plSub(r))).join('\n');
+  const sec = g => db.courseRates.filter(r=>(r.group==='Spécialités'?'Spécialités':'Courses')===g && (g!=='Spécialités' || (r.cp!=='' && r.cp!=null))).sort((a,b)=>g==='Spécialités'?0:plOrd(a)-plOrd(b)).map(r=>line(r.cname||r.code, plPrice(r.cp), plSub(r))).join('\n');
   let t = `*${ce.name}*\n${EN('plSub').replace('{0}',CUR())}\n\n*🎓 Courses*\n${sec('Courses')}\n\n*⭐ Specialties*\n${sec('Spécialités')}`;
   if((ce.extras||[]).length) t += `\n\n*🤿 ${EN('plExtras')}*\n` + ce.extras.map(x=>line(x.name, plPrice(x.price,x.plus), x.note)).join('\n');
   if(ce.pkgNote) t += `\n\n${ce.pkgNote}`; if(ce.inclNote) t += `\n${ce.inclNote}`;
@@ -1006,7 +1009,7 @@ function _renderDay(){
   const item = c=>{
     const i = db.courses.indexOf(c), dayN = Math.round((toDate(openK)-toDate(c.start))/864e5)+1;
     const cen = centerOf(c.ce), tag = db.centers.length>1 ? ` <small style="color:${cen.color}">● ${esc(cen.name)}</small>` : '';
-    const codeOpts = cen.courseRates.filter(r=>(r.group==='Spécialités'?'Spécialités':'Courses')===grpOf(c)).map(r=>`<option ${r.code===c.code?'selected':''}>${esc(r.code)}</option>`).join('');
+    const codeOpts = cen.courseRates.filter(r=>(r.group==='Spécialités'?'Spécialités':'Courses')===grpOf(c)).sort((x,y)=>grpOf(c)==='Spécialités'?0:plOrd(x)-plOrd(y)).map(r=>`<option ${r.code===c.code?'selected':''}>${esc(r.code)}</option>`).join('');
     return `<div class="item" style="border-left:4px solid ${cRateOf(c.code,c.ce)?.color||'#555'}">
       <div class="hd"><span>${esc(c.code)} · ${tr('dayN',dayN,c.days||1)}${tag}</span><span class="price">${fmt(courseAmount(c))} ${cen.cur}</span></div>
       <div class="small">${tr('fromTo',dLabel(c.start),dLabel(courseEnd(c)))}${courseEnd(c)!==openK?tr('commOn',dLabel(courseEnd(c))):''}</div>
@@ -1459,7 +1462,7 @@ function _renderRates(){
   const head = '';
   const all = db.courseRates.map((r,i)=>({r,i}));
   document.getElementById('cRates').innerHTML =
-    `<h3 style="margin:12px 0 4px;font-size:14px;color:var(--pri2)">${gName('Courses')}</h3><div>${all.filter(o=>o.r.group!=='Spécialités').map(o=>cRow(o.r,o.i)).join('')}</div>
+    `<h3 style="margin:12px 0 4px;font-size:14px;color:var(--pri2)">${gName('Courses')}</h3><div>${all.filter(o=>o.r.group!=='Spécialités').sort((x,y)=>plOrd(x.r)-plOrd(y.r)).map(o=>cRow(o.r,o.i)).join('')}</div>
      <button class="ghost" style="margin-top:6px" onclick="addC('Courses')">${tr('addCourseRate')}</button>
      <h3 style="margin:16px 0 4px;font-size:14px;color:var(--pri2)">${gName('Spécialités')}</h3>` +
     SPE_CATS.map(([ic,name],k)=>{ const L=all.filter(o=>o.r.group==='Spécialités' && catOf(o.r)===k), o=setSpeOpen.has(k); if(!L.length && k===6) return '';
