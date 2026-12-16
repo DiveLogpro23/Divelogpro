@@ -375,8 +375,9 @@
   .pz{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-weight:700;border-bottom:1px solid #e3ebf1;background:none;color:var(--ink);width:100%;border-radius:0;min-height:0}
   .pz .n{font-weight:500;color:var(--muted);font-size:13px}
   .chips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 2px}
-  .chip{background:#e6f1f8;color:#0b5d8f;border-radius:20px;padding:8px 13px;font-size:14px;min-height:0;font-weight:500}
-  .chip.sel{background:var(--pri2);color:#fff}
+  .schip{display:inline-block;background:#eef3f6;background:color-mix(in srgb, var(--c) 16%, #fff);color:#0d2b45;font-weight:800;font-size:13px;line-height:1.3;padding:4px 10px 4px 9px;border-radius:8px;border-left:5px solid var(--c)}
+  .pchip{background:#e6f1f8;color:#0b5d8f;border-radius:20px;padding:8px 13px;font-size:14px;min-height:0;font-weight:500}
+  .pchip.sel{background:var(--pri2);color:#fff}
   .pres{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 4px;border-bottom:1px solid #eef3f6;background:none;color:var(--ink);border-radius:0;min-height:0;font-weight:700}
   .ztag{font-size:12px;color:var(--muted);background:#eef3f6;border-radius:10px;padding:2px 8px;font-weight:500}
   .plink{background:none;color:var(--pri2);font-weight:700;padding:12px 4px;text-align:left;width:100%;min-height:0}
@@ -1125,7 +1126,7 @@ function renderStats(){
   C_GROUPS.forEach(g=>{
     html += `<tr><td colspan="3" style="font-weight:700;color:var(--pri2);border:0;padding-top:12px">${gName(g)}</td></tr>`;
     db.courseRates.filter(r=>r.group===g).map(row).forEach(({r,y,a})=>{ ty+=y; ta+=a;
-      html += `<tr><td><span class="chip" style="background:${r.color}">${esc(r.code)}</span></td><td class="r">${y||'–'}</td><td class="r"><b>${a||'–'}</b></td></tr>`; });
+      html += `<tr><td><span class="schip" style="--c:${r.color}">${esc(r.code)}</span></td><td class="r">${y||'–'}</td><td class="r"><b>${a||'–'}</b></td></tr>`; });
   });
   html += `<tr><td><b>${tr('thTotal')}</b></td><td class="r"><b>${ty}</b></td><td class="r"><b>${ta}</b></td></tr>`;
   document.getElementById('sCert').innerHTML = html;
@@ -1372,11 +1373,11 @@ function chooseSite(name){ upd(pickI,'site',name); closePick(); }
 function togPickZone(zi){ const z=zonesList(pickCe())[zi]; pickOpenZ.has(z)?pickOpenZ.delete(z):pickOpenZ.add(z); renderPickList(); }
 function renderPickList(){
   const ce=pickCe(), sites=ce.sites||[], fav=ce.favs||[], cur=db.days[openK][pickI].site||'', q=pickQv.trim(), el=document.getElementById('pickList');
-  const chip = s => `<button class="chip ${s===cur?'sel':''}" onclick="chooseSite(${JSON.stringify(s).replace(/"/g,'&quot;')})">${fav.includes(s)?'★ ':''}${esc(s)}</button>`;
+  const chip = s => `<button class="pchip ${s===cur?'sel':''}" onclick="chooseSite(${JSON.stringify(s).replace(/"/g,'&quot;')})">${fav.includes(s)?'★ ':''}${esc(s)}</button>`;
   if(pickNew!==null){
     el.innerHTML = `<p style="margin:14px 4px 6px;font-weight:700">${tr('chooseZone',esc(pickNew))}</p><div class="chips">` +
-      zonesList(ce).map((z,zi)=>`<button class="chip" onclick="addPickSite(${zi})">${z?esc(z):tr('otherZone')}</button>`).join('') +
-      `<button class="chip" onclick="addPickSite(-1)">${tr('newZone')}</button></div><button class="plink" onclick="pickNew=null;renderPickList()">← ${tr('cancel')}</button>`;
+      zonesList(ce).map((z,zi)=>`<button class="pchip" onclick="addPickSite(${zi})">${z?esc(z):tr('otherZone')}</button>`).join('') +
+      `<button class="pchip" onclick="addPickSite(-1)">${tr('newZone')}</button></div><button class="plink" onclick="pickNew=null;renderPickList()">← ${tr('cancel')}</button>`;
     return;
   }
   if(q){
