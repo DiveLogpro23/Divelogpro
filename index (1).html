@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0b3d5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dive Log Pro">
+<title>Dive Log Pro</title>
+<meta name="claude:search" content="Application mobile pour un guide et instructeur de plongée : un planning des cours et des plongées sur un calendrier, et une partie compta qui calcule les commissions par jour, semaine et mois. On touche un jour pour ajouter des fun dives ou un cours qui s'étale sur plusieurs jours. Agenda de moniteur, carnet de paie.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{color-scheme:light;--bg:#f2f6f9;--card:#fff;--ink:#14222e;--muted:#6b7c8a;--pri:#0b6fa4;--pri2:#0b3d5c;--ok:#1d8a5b;--line:#dde5ec}
+  *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#041a2f;color:var(--ink);padding-bottom:calc(70px + env(safe-area-inset-bottom));overflow-x:clip}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  #bg{position:fixed;inset:0;z-index:-1;background:#0c4a7d;transition:opacity .3s}
+  #bg svg{width:100%;height:100%;display:block}
+  header{background:linear-gradient(rgba(4,26,47,.55),rgba(4,26,47,0));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 14px;position:sticky;top:0;z-index:5}
+  .site{margin:6px 0}
+  .trwarn{background:#fde8e8;color:#8a1c1c;border:1px solid #f5b5b5;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+  .trwarn.hidden{display:none}
+  .trbox{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:600;margin:6px 0 2px}
+  .trbox input{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #6b7c8a;border-radius:6px;background:#fff;display:grid;place-content:center;cursor:pointer;color-scheme:light}
+  .trbox input::before{content:'';font:900 18px/1 system-ui,sans-serif;color:#000}
+  .trbox input:checked::before{content:'✕'}
+  .pers.trko{border-color:#f0a0a0;background:#fff7f7}
+  .fdcount{background:#eef6fb;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+  .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;flex:none}
+  .step button{min-height:0;width:40px;height:40px;padding:0;border-radius:0;background:#f2f6f9;color:var(--ink);font-size:22px;font-weight:700}
+  .step b{min-width:34px;text-align:center;font-size:17px}
+  .item.fd{padding:10px}
+  .wa{display:inline-flex;align-items:center;justify-content:center;flex:none;text-decoration:none;background:#25d366;color:#fff;border-radius:10px;font-weight:700;min-height:34px;padding:0 10px;margin-right:6px}
+  .wa.big{min-height:44px;padding:0 14px;margin:0;white-space:nowrap}
+  .waicon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#25d366;margin-right:10px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .stulist{padding:4px 0}
+  .stu{border-bottom:1px solid var(--line)}
+  .stu:last-child{border-bottom:0}
+  .sturow{display:flex;align-items:center}
+  .stumain{display:flex;align-items:center;gap:10px;flex:1;background:none;color:var(--ink);border-radius:0;padding:12px 10px 12px 14px;text-align:left;font-size:16px}
+  .stubar{width:5px;align-self:stretch;border-radius:3px;flex:none}
+  .stuname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chev{color:var(--muted);flex:none}
+  .stubody{padding:0 14px 14px 29px}
+  .people{margin-top:8px;padding:8px;border-radius:10px;background:rgba(11,111,164,.06)}
+  .pers{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+  button.mini{min-height:0;padding:4px 10px}
+  .star{flex:none;min-height:0;width:40px;height:40px;padding:0;font-size:20px;background:#eef3f7;color:#9aa9b5}
+  .star.on{color:#f0a500;background:#fff6dd}
+  .cbadge{display:block;margin:2px auto 0;min-height:0;padding:2px 10px;font-size:11px;background:rgba(255,255,255,.15);color:#fff;border-radius:20px}
+  .cbadge.hidden{display:none}
+  .cdot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:2px;vertical-align:middle}
+  .brand{display:block;text-align:center;font-size:11px;letter-spacing:.5px;opacity:.75;font-weight:600}
+  header .row{max-width:640px;margin:auto}
+  header button{background:rgba(255,255,255,.15);color:#fff;font-size:18px;padding:6px 14px}
+  .mtitle{font-weight:700;font-size:17px;text-transform:capitalize}
+  main{padding:12px;max-width:640px;margin:auto}
+  body.nohead main{padding-top:calc(20px + env(safe-area-inset-top))}
+  body.home{padding-bottom:20px}
+  body.home main{padding-top:calc(8px + env(safe-area-inset-top))}
+  .card{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 18px rgba(0,20,40,.25)}
+  .card h2{font-size:15px;margin:0 0 8px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--pri);color:#fff;cursor:pointer;min-height:40px}
+  button.ghost{background:#e6eef4;color:var(--ink)}
+  button.danger{background:#fde8e8;color:#b42318}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+  .small{font-size:13px;color:var(--muted)}
+  .price{color:var(--ok);font-weight:700;white-space:nowrap}
+  .hidden{display:none!important}
+  label{font-size:12px;color:var(--muted);display:block;margin:6px 0 3px}
+  textarea{width:100%;font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;resize:vertical;margin-top:6px;color:var(--ink);background:#fff}
+  select,input{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .cols{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
+  .item{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+  .item .hd{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:4px;gap:8px}
+  .chip{display:inline-block;color:#fff;border-radius:5px;padding:1px 5px;font-size:10px;font-weight:700;line-height:1.4}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  .r{text-align:right}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<header>
+  <span class="brand">DIVE LOG PRO</span>
+  <button class="cbadge" id="cBadge" onclick="pickCenter()"></button>
+  <div class="row">
+    <button onclick="moveMonth(-1)" aria-label="Mois précédent">‹</button>
+    <div class="mtitle" id="mtitle"></div>
+    <button onclick="moveMonth(1)" aria-label="Mois suivant">›</button>
+  </div>
+</header>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<style>
+  #v-home{min-height:calc(100vh - 40px);padding-top:env(safe-area-inset-top)}
+  .htop{display:flex;justify-content:flex-end;position:relative;padding-top:6px}
+  .langbtn{min-height:0;padding:6px 12px;font-size:14px;font-weight:700;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px}
+  .langmenu{position:absolute;top:44px;right:0;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:6px;display:flex;flex-direction:column;gap:4px;z-index:6}
+  .langmenu button{background:none;color:var(--ink);text-align:left;font-size:16px;padding:10px 16px}
+  .langmenu button.on{background:#e6eef4;font-weight:700}
+  .htitle{text-align:center;color:#fff;font-size:34px;font-weight:800;letter-spacing:.5px;margin:28px 0 6px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .hsub{text-align:center;color:#cfe6f5;font-size:14px;margin-bottom:30px;text-transform:capitalize}
+  .apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;max-width:330px;margin:auto}
+  .app{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;color:#fff;font-size:15px;font-weight:700}
+  .app .ic{width:128px;height:128px;border-radius:32px;display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+  .app .ic svg{width:92px;height:92px}
+  .app:active .ic,.setbtn:active .ic{transform:scale(.94)}
+  .app span,.setbtn span{text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .setbtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:700}
+  .setbtn .ic{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .setbtn .ic svg{width:52px;height:52px}
+  body:not(.home) .setbtn{display:none}
+</style>
+<section id="v-home" class="hidden">
+  <div class="htop">
+    <button class="langbtn" id="langBtn" onclick="toggleLangMenu(event)" aria-label="Language">🌐 FR</button>
+    <div class="langmenu hidden" id="langMenu">
+      <button data-l="fr" onclick="pickLang('fr')">🇫🇷 Français</button>
+      <button data-l="en" onclick="pickLang('en')">🇬🇧 English</button>
+      <button data-l="de" onclick="pickLang('de')">🇩🇪 Deutsch</button>
+    </div>
+  </div>
+  <div class="htitle">Dive Log Pro</div>
+  <div class="hsub" id="hsub"></div>
+  <div class="apps">
+    <button class="app" onclick="tab('plan')"><div class="ic"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="4" fill="#fff" stroke="rgba(0,0,0,.22)" stroke-width=".7"/><rect x="6" y="8" width="36" height="9" rx="4" fill="#e5484d"/><rect x="6" y="13" width="36" height="4" fill="#e5484d"/>
+<rect x="13" y="4.5" width="3" height="7" rx="1.5" fill="#5c6b78"/><rect x="32" y="4.5" width="3" height="7" rx="1.5" fill="#5c6b78"/><rect x="9.0" y="19.0" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="15.2" y="19.0" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="21.4" y="19.0" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="27.6" y="19.0" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="33.8" y="19.0" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="9.0" y="24.6" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="15.2" y="24.6" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="21.4" y="24.6" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="27.6" y="24.6" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="33.8" y="24.6" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="9.0" y="30.2" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="15.2" y="30.2" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="21.4" y="30.2" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="27.6" y="30.2" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="33.8" y="30.2" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="9.0" y="35.8" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="15.2" y="35.8" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="21.4" y="35.8" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="27.6" y="35.8" width="4.6" height="4" rx=".8" fill="#dbe6ee"/><rect x="33.8" y="35.8" width="4.6" height="4" rx=".8" fill="#dbe6ee"/>
+<rect x="33.8" y="19" width="4.6" height="4" rx=".8" fill="#ffb74d"/></svg></div><span data-th="tabPlan"></span></button>
+    <button class="app" onclick="tab('compta')"><div class="ic"><svg viewBox="0 0 48 48"><path d="M5 17 L24 7 L43 17Z" fill="#cfd8dc" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><circle cx="24" cy="13.2" r="3.3" fill="#f5c518" stroke="#c99700" stroke-width=".6"/><text x="24" y="15.4" font-size="5.2" font-weight="900" text-anchor="middle" fill="#8a6400" font-family="Arial">$</text>
+<rect x="6" y="17" width="36" height="3" fill="#b0bec5" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><rect x="11.00" y="20" width="4" height="15" rx=".8" fill="#e3e9ee" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><rect x="18.33" y="20" width="4" height="15" rx=".8" fill="#e3e9ee" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><rect x="25.67" y="20" width="4" height="15" rx=".8" fill="#e3e9ee" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><rect x="33.00" y="20" width="4" height="15" rx=".8" fill="#e3e9ee" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><rect x="6" y="35" width="36" height="3" fill="#b0bec5" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><rect x="4" y="38" width="40" height="3.5" rx="1" fill="#90a4ae" stroke="rgba(0,0,0,.2)" stroke-width=".7"/></svg></div><span data-th="tabCompta"></span></button>
+    <button class="app" onclick="tab('stats')"><div class="ic"><svg viewBox="0 0 48 48"><rect x="5" y="6" width="38" height="34" rx="4" fill="#fff" stroke="rgba(0,0,0,.22)" stroke-width=".7"/>
+<path d="M10 34 H38 M10 34 V11" stroke="#b0bec5" stroke-width="1"/>
+<rect x="13" y="26" width="5" height="8" rx="1" fill="#2fbf7a"/><rect x="21" y="20" width="5" height="14" rx="1" fill="#1e9be0"/><rect x="29" y="13" width="5" height="21" rx="1" fill="#f5a623"/>
+<path d="M12 24 L20 18 L27 20 L37 10" fill="none" stroke="#e5484d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33.5 9.6 L37.4 9.6 L37 13.4" fill="none" stroke="#e5484d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-th="tabStats"></span></button>
+    <button class="app" onclick="tab('students')"><div class="ic"><svg viewBox="0 0 48 48"><g transform="translate(0 5)"><path d="M37 8 Q42 8 42 14 V30 Q42 35 37 35 H33" fill="none" stroke="#ff7043" stroke-width="3" stroke-linecap="round"/><rect x="34.5" y="5" width="5" height="5" rx="1.5" fill="#ff7043"/>
+<path d="M6 21 C6 16.5 9.5 14 14 14 H34 C38.5 14 41 16.5 41 21 V26 C41 30.5 38.5 33 34 33 H29 C27.5 33 26.5 32 25.8 30.8 L25 29.3 C24.5 28.5 23.5 28.5 23 29.3 L22.2 30.8 C21.5 32 20.5 33 19 33 H14 C9.5 33 6 30.5 6 26Z" fill="#26c6da" stroke="rgba(0,0,0,.2)" stroke-width=".7"/>
+<path d="M10 21.5 C10 19.5 11.3 18 13.3 18 H20.5 C22.3 18 23.3 19.3 23.3 21 V25 C23.3 27 22 28.5 20 28.5 H13.5 C11.5 28.5 10 27 10 25Z M24.7 21 C24.7 19.3 25.7 18 27.5 18 H34.7 C36.7 18 38 19.5 38 21.5 V25 C38 27 36.5 28.5 34.5 28.5 H28 C26 28.5 24.7 27 24.7 25Z" fill="#b3ecf5" stroke="rgba(0,0,0,.2)" stroke-width=".7"/>
+<path d="M12 20 L15 20" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M27 20 L30 20" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g><g transform="translate(9.5 -1.5) scale(.5)"><path d="M3 18 L24 8 L45 18 L24 28Z" fill="#263544" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><path d="M11 22 V31 Q24 38 37 31 V22 L24 28Z" fill="#33475a" stroke="rgba(0,0,0,.2)" stroke-width=".7"/>
+<path d="M24 18 L41 20.5 V33" fill="none" stroke="#f5c518" stroke-width="1.5"/><path d="M39 33 h4 l-.8 6 h-2.4Z" fill="#f5c518"/><circle cx="24" cy="18" r="1.6" fill="#f5c518"/></g></svg></div><span data-th="tabStudents"></span></button>
+  </div>
+  <button class="setbtn" onclick="tab('set')" aria-label="Settings"><div class="ic"><svg viewBox="0 0 48 48"><polygon points="24.00,9.00 27.71,5.37 31.27,6.45 32.33,11.53 34.61,13.39 39.80,13.44 41.55,16.73 38.71,21.07 39.00,24.00 42.63,27.71 41.55,31.27 36.47,32.33 34.61,34.61 34.56,39.80 31.27,41.55 26.93,38.71 24.00,39.00 20.29,42.63 16.73,41.55 15.67,36.47 13.39,34.61 8.20,34.56 6.45,31.27 9.29,26.93 9.00,24.00 5.37,20.29 6.45,16.73 11.53,15.67 13.39,13.39 13.44,8.20 16.73,6.45 21.07,9.29" fill="#cfd8dc" stroke="#78909c" stroke-width="1" stroke-linejoin="round"/><circle cx="24" cy="24" r="9" fill="#eceff1" stroke="#78909c" stroke-width="1"/><circle cx="24" cy="24" r="4.5" fill="#78909c"/></svg></div><span data-th="tabSet"></span></button>
+</section>
+
+<!-- ============ PLANNING ============ -->
+<style>
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .dow{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+  .card.cal{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+  .day{background:rgba(255,255,255,.45);border-radius:8px;min-height:62px;padding:3px;font-size:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;border:1px solid transparent;overflow:hidden}
+  .day.today{border-color:var(--pri)}
+  .day .n{font-weight:600}
+  .day .dv{font-size:10px;color:var(--ok);font-weight:700}
+  .kob{display:inline-block;margin-left:3px;width:14px;height:14px;line-height:14px;border-radius:50%;background:#e53935;color:#fff;font-size:10px;font-weight:900;text-align:center;vertical-align:1px}
+  .day .chip{display:block;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:1px 1px;font-size:9px;letter-spacing:-.4px}
+</style>
+<section id="v-plan">
+  <div id="trBanner" class="card trwarn hidden"></div>
+  <div class="card cal">
+    <div class="grid" id="grid"></div>
+    <p class="small" style="margin:8px 0 0" data-t="tapDay">Touche un jour pour ajouter un cours ou des plongées.</p>
+  </div>
+  <div class="card">
+    <h2 data-t="upcoming">Cours à venir</h2>
+    <div id="upcoming"></div>
+  </div>
+</section>
+
+<!-- ============ COMPTA ============ -->
+<style>
+  .big{font-size:30px;font-weight:800;color:var(--pri2);line-height:1.1}
+  .seg button{flex:1;min-width:56px;background:none;color:var(--ink)}
+  .lang button{background:#e6eef4;color:var(--ink);white-space:nowrap;flex:none}
+  .seg button.on,.lang button.on{background:var(--pri2);color:#fff}
+  button.paid{min-height:0;width:34px;height:34px;padding:0;border-radius:8px;background:#fff;border:2px solid var(--line);color:#fff;font-weight:800}
+  button.paid.on{background:var(--ok);border-color:var(--ok)}
+  button.paid.part{background:#f0a24a;border-color:#f0a24a}
+  tr.fut td{color:var(--muted);font-style:italic}
+  .bar{height:8px;border-radius:4px;background:#e6eef4;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%}
+</style>
+<section id="v-compta" class="hidden">
+  <div class="seg card" style="padding:4px;display:flex;gap:4px">
+    <button id="m-earned" onclick="cMode='earned';refresh()" data-t="earned">Gagné</button>
+    <button id="m-fc" onclick="cMode='fc';refresh()" data-t="forecast">Prévisionnel</button>
+  </div>
+  <div id="cMain">
+  <div class="card">
+    <div class="small" id="cLabel">Total du mois</div>
+    <div class="big" id="cTotal">0 PHP</div>
+    <div class="small" id="cSub"></div>
+    <div id="cGroups" style="margin-top:12px"></div>
+  </div>
+  <div class="card" id="payCard">
+    <div id="cPay"></div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">
+      <button class="ghost" onclick="payAll()" data-t="payAll">✓ Tout marquer payé</button>
+      <button onclick="copyRecap()" data-t="copyRecap">📋 Copier le récap</button>
+    </div>
+    <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">
+      <div class="small" style="font-weight:700;margin-bottom:6px" data-t="exportTitle">Export Google Sheets / Excel</div>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-start">
+        <button class="ghost" onclick="exportCSV('month')" data-t="csvMonth">📄 CSV du mois</button>
+        <button class="ghost" onclick="exportCSV('year')" data-t="csvYear">📄 CSV de l'année</button>
+        <button class="ghost" onclick="copySheet()" data-t="copySheet">📋 Copier pour Sheets</button>
+      </div>
+    </div>
+    <div id="recapWrap" class="hidden"><p class="small" data-t="selectCopy">Sélectionne et copie le texte :</p><textarea id="recapBox" rows="10" readonly></textarea></div>
+  </div>
+  <div class="card">
+    <h2 data-t="byWeek">Par semaine</h2>
+    <table id="cWeeks"></table>
+  </div>
+  <div class="card">
+    <h2 data-t="detail">Détail du mois</h2>
+    <p class="small" style="margin-top:0" data-t="tickPaid">Coche « Payé » quand ton patron t'a versé la somme.</p>
+    <table id="cDetail"></table>
+  </div>
+  <div class="card">
+    <h2 data-t="history">Historique (gagné)</h2>
+    <table id="cHist"></table>
+  </div>
+  </div>
+</section>
+
+  <section id="v-stats" class="hidden">
+    <div class="card">
+      <div class="cols" style="--n:2">
+        <div><div class="small" data-t="totalDives">Plongées au total</div><div class="big" id="sDivesAll">0</div></div>
+        <div><div class="small" id="sYearLbl"></div><div class="big" id="sDivesYear">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="small" id="sCenter" style="font-weight:700;color:var(--pri2)"></div>
+      <h2 data-t="certified">Élèves certifiés</h2>
+      <table id="sCert"></table>
+    </div>
+  </section>
+<!-- ============ ÉLÈVES ============ -->
+<section id="v-students" class="hidden">
+  <div class="card">
+    <div class="row"><h2 style="margin:0" data-t="myStudents">Mes élèves</h2><button onclick="addStudent()" data-t="addStudent" style="flex:none">+ Ajouter un élève</button></div>
+    <div id="stuSum" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div>
+    <input id="stuSearch" type="search" data-tp="searchPh" placeholder="Rechercher…" oninput="renderStudents()" style="margin-top:10px">
+  </div>
+  <div id="stuList"></div>
+</section>
+<!-- ============ TARIFS ============ -->
+<section id="v-set" class="hidden">
+  <div class="card row">
+    <h2 style="margin:0" data-t="language">Langue</h2>
+    <div class="lang seg" style="display:flex;gap:4px"><button data-l="fr" onclick="setLang('fr')">🇫🇷 FR</button><button data-l="en" onclick="setLang('en')">🇬🇧 EN</button><button data-l="de" onclick="setLang('de')">🇩🇪 DE</button></div>
+  </div>
+  <div class="card">
+    <h2 data-t="centers">Dive centers</h2>
+    <p class="small" style="margin-top:0" data-t="centersHelp">Chaque dive center a sa devise, ses tarifs et ses dive sites. Ce que tu ajoutes va dans le centre actif.</p>
+    <div id="centerList"></div>
+    <button class="ghost" onclick="addCenter()" data-t="addCenter">+ Ajouter un dive center</button>
+  </div>
+  <div class="small" id="ratesFor" style="color:#fff;font-weight:700;margin:4px 4px 8px"></div>
+  <div class="card">
+    <h2 data-t="coursesSpe">Cours & spécialités</h2>
+    <p class="small" style="margin-top:0" data-t="coursesHelp">Commission fixe par élève pour toute la formation : la durée n'influe jamais sur le montant. Jours vide = durée libre, demandée quand tu ajoutes le cours (ex. DM).</p>
+    <div id="cRates"></div>
+  </div>
+  <div class="card">
+    <h2>Fun dive</h2>
+    <p class="small" style="margin-top:0" data-t="funHelp">Prix = base + supplément par plongeur au-delà des inclus + bonus par plongeur (ex. Night Dive : +100 par plongeur).</p>
+    <div id="rates"></div>
+    <button class="ghost" onclick="addRate()" data-t="addAct">+ Ajouter une activité</button>
+  </div>
+  <div class="card">
+    <h2>Dive sites</h2>
+    <p class="small" style="margin-top:0" data-t="sitesHelp">Un site par ligne. Ils te sont proposés quand tu notes une plongée.</p>
+    <div id="siteList"></div>
+    <div class="row" style="margin-top:8px"><input id="newSite" data-tp="sitePh" placeholder="ex. Pescador Island" onkeydown="if(event.key==='Enter')addSite()"><button onclick="addSite()" style="flex:none">+</button></div>
+  </div>
+  <div class="card">
+    <h2 data-t="backup">Sauvegarde</h2>
+    <p class="small" style="margin-top:0" data-t="backupHelp">Tes données restent sur ce téléphone. Exporte régulièrement un fichier de sauvegarde.</p>
+    <div class="row">
+      <button onclick="exportData()" data-t="export">Exporter</button>
+      <button class="ghost" onclick="document.getElementById('imp').click()" data-t="import">Importer</button>
+      <input type="file" id="imp" accept="application/json" class="hidden" onchange="importData(this)">
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+  nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(4,26,47,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+  nav.tabs button{flex:1;background:none;color:#9fc3dd;white-space:pre-line;line-height:1.25;border-radius:0;padding:8px 1px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+  nav.tabs button.on{color:#fff;font-weight:700}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheet h3{margin:16px 0 0;font-size:15px}
+</style>
+<nav class="tabs">
+  <button id="t-home" onclick="goHome()" data-t="tabHome">🏠 Accueil</button>
+  <button id="t-plan" class="on" onclick="tab('plan')" data-t="tabPlan">📅 Planning</button>
+  <button id="t-compta" onclick="tab('compta')" data-t="tabCompta">💰 Revenus</button>
+  <button id="t-stats" onclick="tab('stats')" data-t="tabStats">📊 Stats</button>
+  <button id="t-students" onclick="tab('students')" data-t="tabStudents">🎓 Élèves</button>
+  <button id="t-set" onclick="tab('set')" data-t="tabSet">⚙️ Tarifs</button>
+</nav>
+
+<!-- FENÊTRE D'UNE JOURNÉE -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeDay()">
+  <div class="sheet">
+    <div id="dWarn" class="trwarn hidden"></div>
+    <div class="row"><b id="dTitle" style="text-transform:capitalize"></b><button class="ghost" onclick="closeDay()" data-t="close">Fermer</button></div>
+    <h3 data-t="hCourses">🎓 Cours & spécialités</h3>
+    <div id="dCourses"></div>
+    <button class="ghost" onclick="addCourse()" data-t="addCourse">+ Ajouter un cours ou une spécialité</button>
+    <h3 data-t="hDives">🤿 Fun Dives</h3>
+    <div class="fdcount row">
+      <span data-t="howMany">Nombre de Fun dives</span>
+      <div class="step"><button onclick="setDiveCount(-1)" aria-label="−">−</button><b id="fdN">0</b><button id="addDiveBtn" onclick="setDiveCount(1)" aria-label="+">+</button></div>
+    </div>
+    <div id="dives"></div>
+    <h3 data-t="hNotes">📝 Notes</h3>
+    <textarea id="dNote" rows="3" data-tp="notePh" oninput="setNote(this.value)"></textarea>
+    <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"><span data-t="dayTotal">Total ce jour</span><span class="price" id="dTotal">0 PHP</span></div>
+  </div>
+</div>
+
+<datalist id="sites"></datalist><datalist id="stuNames"></datalist>
+<!-- DIALOGUE -->
+<div class="modal" id="dlg" style="align-items:center;z-index:20"><div class="sheet" style="border-radius:16px;max-width:340px;margin:16px"><p id="dlgMsg"></p><input id="dlgNum" type="number" inputmode="numeric" min="1" style="margin-bottom:12px"><div class="row"><button class="ghost" id="dlgNo" data-t="cancel">Annuler</button><button id="dlgYes">OK</button></div></div></div>
+
+<script>
+// ---------- OUTILS ----------
+function ask(msg, onlyOk, num){return new Promise(res=>{const d=document.getElementById('dlg');document.getElementById('dlgYes').style.display='';document.getElementById('dlgMsg').textContent=msg;const ni=document.getElementById('dlgNum');ni.style.display=num==null?'none':'';ni.value=num??'';const no=document.getElementById('dlgNo');no.style.display=onlyOk?'none':'';const done=v=>{d.classList.remove('open');res(v&&num!=null?Math.max(1,parseInt(ni.value)||num):v)};document.getElementById('dlgYes').onclick=()=>done(true);no.onclick=()=>done(false);d.classList.add('open');});}
+const say = m => ask(m,true);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n||0).toLocaleString(LOC());
+const keyOf = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const toDate = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const keyD = dt => keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
+const addDays = (k,n) => { const d=toDate(k); d.setDate(d.getDate()+n); return keyD(d); };
+const todayK = () => keyD(new Date());
+const dLabel = (k,o={day:'numeric',month:'short'}) => toDate(k).toLocaleDateString(LOC(),o);
+
+// ---------- LANGUES ----------
+const I18N = {
+ fr:{tabHome:"🏠 Accueil",tapDay:"Touche un jour pour ajouter un cours ou des plongées.",upcoming:"Cours à venir",earned:"Gagné",forecast:"Prévisionnel",payAll:"✓ Tout marquer payé",copyRecap:"📋 Copier le récap",selectCopy:"Sélectionne et copie le texte :",byWeek:"Par semaine",detail:"Détail du mois",tickPaid:"Coche « Payé » quand ton patron t'a versé la somme.",history:"Historique (gagné)",coursesSpe:"Cours & spécialités",coursesHelp:"Commission fixe par élève pour toute la formation : la durée n'influe jamais sur le montant. Jours vide = durée libre, demandée quand tu ajoutes le cours (ex. DM).",funHelp:"Prix = base + supplément par plongeur au-delà des inclus + bonus par plongeur (ex. Night Dive : +100 par plongeur).",addAct:"+ Ajouter une activité",sitesHelp:"Touche ☆ pour mettre un site en favori : les favoris sont proposés en premier quand tu notes une plongée.",backup:"Sauvegarde",backupHelp:"Tes données restent sur ce téléphone. Exporte régulièrement un fichier de sauvegarde.",export:"Exporter",import:"Importer",tabPlan:"📅 Planning",tabCompta:"💰 Revenus",tabSet:"⚙️ Réglages",close:"Fermer",hCourses:"🎓 Cours & spécialités",addCourse:"+ Ajouter un cours ou une spécialité",hDives:"🤿 Fun Dives",addDive:"+ Rajouter un Fun dive",howMany:"Nombre de Fun dives",names:"Noms des plongeurs",hNotes:"📝 Notes",notePh:"Une note pour ce jour…",dayTotal:"Total ce jour",cancel:"Annuler",dow:"LMMJVSD",student:"élève",students:"élèves",dive:"plongée",dives:"plongées",diver:"plongeur",divers:"plongeurs",noUpcoming:"Aucun cours prévu.",dayN:"jour {0}/{1}",fromTo:"Du {0} au {1}",commOn:" · commission comptée le {0}",lCourse:"Cours",lStudents:"Élèves",lDays:"Jours",approx:" (approx.)",lNote:"Note",delCourse:"Supprimer le cours",noCourseDay:"Aucun cours ni spécialité ce jour.",diveN:"Fun dive {0}",lAct:"Activité",lDivers:"Plongeurs",del:"Supprimer",noDiveDay:"Aucun Fun dive ce jour.",sitePh:"ex. Pescador Island",askDays:"Durée approximative du {0} en jours ? (n'influe pas sur la commission)",askDelCourse:"Supprimer ce cours {0} (tous ses jours) ?",askDelDive:"Supprimer cette plongée ?",allPaid:"Tout est déjà marqué payé ce mois-ci.",askPayAll:"Marquer tout le gagné du mois comme payé ({0} {c}) ?",lblFc:"Prévu sur le mois",lblEarned:"Gagné ce mois (cours terminés et plongées faites)",crsSpe:"cours/spé",fcSub:" · déjà gagné {0} · à venir {1} {c}",paidMonth:"Payé ce mois",dueMonth:"Reste dû ce mois",dueTotal:"Reste dû au total (tous les mois) :",thDate:"Date",thWhat:"Quoi",thPaid:"Payé",upTag:" (à venir)",nothingMonth:"Rien ce mois-ci.",thMonth:"Mois",thDue:"Reste dû",noData:"Pas encore de données.",recapNothing:"Rien de gagné ce mois-ci.",recapAt:"au",recapPaid:"Payé : {0} {c} · Reste dû : {1} {c}",copied:"Récap copié ✅ Colle-le dans WhatsApp ou un mail.",thName:"Nom",thPerStudent:"{c} / élève",free:"libre",addCourseRate:"+ Ajouter un cours",addSpe:"+ Ajouter une spécialité",newCourse:"Nouveau cours",newSpe:"Nouvelle spé",lBase:"Base",lExtra:"Supplément",lIncl:"Inclus",lBonus:"Bonus",ex:"Ex. :",plAbbr:"pl.",usedIn:"{0} est utilisé dans {1} cours du planning : supprime-les d'abord.",askDel:"Supprimer {0} ?",newAct:"Nouvelle activité",askReplace:"Remplacer toutes les données actuelles par ce fichier ?",imported:"Import réussi ✅",badFile:"Fichier invalide.",saveFail:"Sauvegarde impossible sur cet appareil.",language:"Langue",gCourses:"Courses",gSpe:"Spécialités",tabStats:"📊 Stats",centers:"Dive centers",centersHelp:"Chaque dive center a sa devise, ses tarifs et ses dive sites. Ce que tu ajoutes va dans le centre actif.",addCenter:"+ Ajouter un dive center",activeC:"Actif",useC:"Utiliser ce centre",ratesFor:"Tarifs et sites de {0}",newCenter:"Nouveau dive center",centerUsed:"{0} contient des plongées ou des cours : supprime-les d'abord.",pickC:"Dive center actif",tabStudents:"🎓 Élèves",lastDive:"Dernière plongée il y a",trNotOk:"pas OK",startsOn:"commence le {0}",today:"Aujourd'hui",stuHist:"Historique avec moi",newStu:"Nouvel élève",phonePh:"+63 912 345 6789 (avec indicatif)",waBtn:"💬 WhatsApp",delStu:"Supprimer l'élève",stuPh:"+ Ajouter un élève (nom)",stuPhD:"+ Ajouter un plongeur (nom)",u_d:"jours",u_w:"semaines",u_m:"mois",u_y:"ans",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 CSV du mois",csvYear:"📄 CSV de l'année",copySheet:"📋 Copier pour Sheets",sheetCopied:"Copié ✅ Ouvre un Google Sheet vide, touche la case A1 et colle : chaque info va dans sa colonne.",yes:"Oui",no:"Non",csvHead:"Date|Début|Dive center|Groupe|Activité|Dive site|Plongeurs / élèves|Jours|Montant|Devise|Payé|Terminé|Note",myStudents:"Mes élèves",addStudent:"+ Ajouter",firstName:"Prénom",lastName:"Nom",certNow:"Certification actuelle",searchPh:"Rechercher un élève…",noStudents:"Aucun élève pour l'instant. Touche « + Ajouter ».",noMatch:"Aucun élève trouvé.",totalDives:"Plongées au total",inYear:"Plongées en {0}",certified:"Élèves certifiés",thTotal:"Total"},
+ en:{tabHome:"🏠 Home",tapDay:"Tap a day to add a course or dives.",upcoming:"Upcoming courses",earned:"Earned",forecast:"Forecast",payAll:"✓ Mark all paid",copyRecap:"📋 Copy summary",selectCopy:"Select and copy the text:",byWeek:"By week",detail:"Month details",tickPaid:"Tick “Paid” once your boss has paid you.",history:"History (earned)",coursesSpe:"Courses & specialties",coursesHelp:"Fixed commission per student for the whole course: the duration never changes the amount. Empty days = free duration, asked when you add the course (e.g. DM).",funHelp:"Price = base + extra per diver beyond those included + bonus per diver (e.g. Night Dive: +100 per diver).",addAct:"+ Add an activity",sitesHelp:"Tap ☆ to make a site a favourite: favourites are suggested first when you log a dive.",backup:"Backup",backupHelp:"Your data stays on this phone. Export a backup file regularly.",export:"Export",import:"Import",tabPlan:"📅 Schedule",tabCompta:"💰 Earnings",tabSet:"⚙️ Settings",close:"Close",hCourses:"🎓 Courses & specialties",addCourse:"+ Add a course or specialty",hDives:"🤿 Fun Dives",addDive:"+ Add a Fun dive",howMany:"Number of Fun dives",names:"Divers' names",hNotes:"📝 Notes",notePh:"A note for this day…",dayTotal:"Day total",cancel:"Cancel",dow:"MTWTFSS",student:"student",students:"students",dive:"dive",dives:"dives",diver:"diver",divers:"divers",noUpcoming:"No courses planned.",dayN:"day {0}/{1}",fromTo:"From {0} to {1}",commOn:" · commission counted on {0}",lCourse:"Course",lStudents:"Students",lDays:"Days",approx:" (approx.)",lNote:"Note",delCourse:"Delete course",noCourseDay:"No course or specialty this day.",diveN:"Fun dive {0}",lAct:"Activity",lDivers:"Divers",del:"Delete",noDiveDay:"No Fun dives this day.",sitePh:"e.g. Pescador Island",askDays:"Approximate length of the {0} in days? (doesn't change the commission)",askDelCourse:"Delete this {0} course (all its days)?",askDelDive:"Delete this dive?",allPaid:"Everything is already marked paid this month.",askPayAll:"Mark all of this month's earnings as paid ({0} {c})?",lblFc:"Expected this month",lblEarned:"Earned this month (finished courses and dives done)",crsSpe:"courses/spec.",fcSub:" · already earned {0} · upcoming {1} {c}",paidMonth:"Paid this month",dueMonth:"Still owed this month",dueTotal:"Total still owed (all months):",thDate:"Date",thWhat:"What",thPaid:"Paid",upTag:" (upcoming)",nothingMonth:"Nothing this month.",thMonth:"Month",thDue:"Still owed",noData:"No data yet.",recapNothing:"Nothing earned this month.",recapAt:"as of",recapPaid:"Paid: {0} {c} · Still owed: {1} {c}",copied:"Summary copied ✅ Paste it into WhatsApp or an email.",thName:"Name",thPerStudent:"{c} / student",free:"free",addCourseRate:"+ Add a course",addSpe:"+ Add a specialty",newCourse:"New course",newSpe:"New specialty",lBase:"Base",lExtra:"Extra",lIncl:"Included",lBonus:"Bonus",ex:"E.g.:",plAbbr:"div.",usedIn:"{0} is used in {1} scheduled course(s): delete them first.",askDel:"Delete {0}?",newAct:"New activity",askReplace:"Replace all current data with this file?",imported:"Import successful ✅",badFile:"Invalid file.",saveFail:"Can't save on this device.",language:"Language",gCourses:"Courses",gSpe:"Specialties",tabStats:"📊 Stats",centers:"Dive centers",centersHelp:"Each dive center has its own currency, rates and dive sites. What you add goes into the active center.",addCenter:"+ Add a dive center",activeC:"Active",useC:"Use this center",ratesFor:"Rates and sites for {0}",newCenter:"New dive center",centerUsed:"{0} still has dives or courses: delete them first.",pickC:"Active dive center",tabStudents:"🎓 Students",lastDive:"Last dive",trNotOk:"not OK",startsOn:"starts {0}",today:"Today",stuHist:"History with me",newStu:"New student",phonePh:"+63 912 345 6789 (with country code)",waBtn:"💬 WhatsApp",delStu:"Delete student",stuPh:"+ Add a student (name)",stuPhD:"+ Add a diver (name)",u_d:"days ago",u_w:"weeks ago",u_m:"months ago",u_y:"years ago",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 Month CSV",csvYear:"📄 Year CSV",copySheet:"📋 Copy for Sheets",sheetCopied:"Copied ✅ Open an empty Google Sheet, tap cell A1 and paste: each item goes in its own column.",yes:"Yes",no:"No",csvHead:"Date|Start|Dive center|Group|Activity|Dive site|Divers / students|Days|Amount|Currency|Paid|Finished|Note",myStudents:"My students",addStudent:"+ Add",firstName:"First name",lastName:"Last name",certNow:"Current certification",searchPh:"Search a student…",noStudents:"No students yet. Tap “+ Add”.",noMatch:"No student found.",totalDives:"Total dives",inYear:"Dives in {0}",certified:"Students certified",thTotal:"Total"},
+ de:{tabHome:"🏠 Start",tapDay:"Tippe auf einen Tag, um einen Kurs oder Tauchgänge hinzuzufügen.",upcoming:"Kommende Kurse",earned:"Verdient",forecast:"Prognose",payAll:"✓ Alles als bezahlt markieren",copyRecap:"📋 Übersicht kopieren",selectCopy:"Text markieren und kopieren:",byWeek:"Pro Woche",detail:"Details des Monats",tickPaid:"Hake „Bezahlt“ an, sobald dein Chef dich bezahlt hat.",history:"Verlauf (verdient)",coursesSpe:"Kurse & Spezialkurse",coursesHelp:"Feste Provision pro Schüler für den ganzen Kurs: Die Dauer ändert den Betrag nie. Tage leer = freie Dauer, wird beim Hinzufügen abgefragt (z. B. DM).",funHelp:"Preis = Basis + Zuschlag pro Taucher über die inklusiven hinaus + Bonus pro Taucher (z. B. Night Dive: +100 pro Taucher).",addAct:"+ Aktivität hinzufügen",sitesHelp:"Tippe auf ☆, um einen Platz zum Favoriten zu machen: Favoriten werden beim Eintragen zuerst vorgeschlagen.",backup:"Sicherung",backupHelp:"Deine Daten bleiben auf diesem Handy. Exportiere regelmäßig eine Sicherungsdatei.",export:"Exportieren",import:"Importieren",tabPlan:"📅 Planung",tabCompta:"💰 Einnahmen",tabSet:"⚙️ Optionen",close:"Schließen",hCourses:"🎓 Kurse & Spezialkurse",addCourse:"+ Kurs oder Spezialkurs hinzufügen",hDives:"🤿 Fun Dives",addDive:"+ Fun Dive hinzufügen",howMany:"Anzahl Fun Dives",names:"Namen der Taucher",hNotes:"📝 Notizen",notePh:"Eine Notiz für diesen Tag…",dayTotal:"Summe des Tages",cancel:"Abbrechen",dow:"MDMDFSS",student:"Schüler",students:"Schüler",dive:"Tauchgang",dives:"Tauchgänge",diver:"Taucher",divers:"Taucher",noUpcoming:"Keine Kurse geplant.",dayN:"Tag {0}/{1}",fromTo:"Vom {0} bis {1}",commOn:" · Provision zählt am {0}",lCourse:"Kurs",lStudents:"Schüler",lDays:"Tage",approx:" (ca.)",lNote:"Notiz",delCourse:"Kurs löschen",noCourseDay:"Kein Kurs oder Spezialkurs an diesem Tag.",diveN:"Fun Dive {0}",lAct:"Aktivität",lDivers:"Taucher",del:"Löschen",noDiveDay:"Keine Fun Dives an diesem Tag.",sitePh:"z. B. Pescador Island",askDays:"Ungefähre Dauer des {0} in Tagen? (ändert die Provision nicht)",askDelCourse:"Diesen {0}-Kurs löschen (alle Tage)?",askDelDive:"Diesen Tauchgang löschen?",allPaid:"Diesen Monat ist schon alles als bezahlt markiert.",askPayAll:"Alle Einnahmen des Monats als bezahlt markieren ({0} {c})?",lblFc:"Erwartet in diesem Monat",lblEarned:"Verdient in diesem Monat (beendete Kurse und gemachte Tauchgänge)",crsSpe:"Kurse/Spez.",fcSub:" · schon verdient {0} · kommend {1} {c}",paidMonth:"Bezahlt diesen Monat",dueMonth:"Noch offen diesen Monat",dueTotal:"Insgesamt noch offen (alle Monate):",thDate:"Datum",thWhat:"Was",thPaid:"Bezahlt",upTag:" (kommend)",nothingMonth:"Nichts in diesem Monat.",thMonth:"Monat",thDue:"Offen",noData:"Noch keine Daten.",recapNothing:"Diesen Monat noch nichts verdient.",recapAt:"Stand",recapPaid:"Bezahlt: {0} {c} · Offen: {1} {c}",copied:"Übersicht kopiert ✅ Füge sie in WhatsApp oder eine E-Mail ein.",thName:"Name",thPerStudent:"{c} / Schüler",free:"frei",addCourseRate:"+ Kurs hinzufügen",addSpe:"+ Spezialkurs hinzufügen",newCourse:"Neuer Kurs",newSpe:"Neuer Spezialkurs",lBase:"Basis",lExtra:"Zuschlag",lIncl:"Inklusive",lBonus:"Bonus",ex:"Bsp.:",plAbbr:"T.",usedIn:"{0} wird in {1} geplanten Kurs(en) verwendet: lösche diese zuerst.",askDel:"{0} löschen?",newAct:"Neue Aktivität",askReplace:"Alle aktuellen Daten durch diese Datei ersetzen?",imported:"Import erfolgreich ✅",badFile:"Ungültige Datei.",saveFail:"Speichern auf diesem Gerät nicht möglich.",language:"Sprache",gCourses:"Kurse",gSpe:"Spezialkurse",tabStats:"📊 Statistik",centers:"Tauchbasen",centersHelp:"Jede Tauchbasis hat ihre eigene Währung, Preise und Tauchplätze. Neue Einträge gehen in die aktive Basis.",addCenter:"+ Tauchbasis hinzufügen",activeC:"Aktiv",useC:"Diese Basis verwenden",ratesFor:"Preise und Plätze von {0}",newCenter:"Neue Tauchbasis",centerUsed:"{0} enthält noch Tauchgänge oder Kurse: lösche diese zuerst.",pickC:"Aktive Tauchbasis",tabStudents:"🎓 Schüler",lastDive:"Letzter Tauchgang vor",trNotOk:"nicht OK",startsOn:"beginnt am {0}",today:"Heute",stuHist:"Verlauf mit mir",newStu:"Neuer Schüler",phonePh:"+63 912 345 6789 (mit Ländervorwahl)",waBtn:"💬 WhatsApp",delStu:"Schüler löschen",stuPh:"+ Schüler hinzufügen (Name)",stuPhD:"+ Taucher hinzufügen (Name)",u_d:"Tagen",u_w:"Wochen",u_m:"Monaten",u_y:"Jahren",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 CSV des Monats",csvYear:"📄 CSV des Jahres",copySheet:"📋 Für Sheets kopieren",sheetCopied:"Kopiert ✅ Öffne ein leeres Google Sheet, tippe auf Zelle A1 und füge ein: jede Angabe landet in ihrer eigenen Spalte.",yes:"Ja",no:"Nein",csvHead:"Datum|Beginn|Tauchbasis|Gruppe|Aktivität|Tauchplatz|Taucher / Schüler|Tage|Betrag|Währung|Bezahlt|Beendet|Notiz",myStudents:"Meine Schüler",addStudent:"+ Hinzufügen",firstName:"Vorname",lastName:"Nachname",certNow:"Aktuelle Zertifizierung",searchPh:"Schüler suchen…",noStudents:"Noch keine Schüler. Tippe auf „+ Hinzufügen“.",noMatch:"Kein Schüler gefunden.",totalDives:"Tauchgänge insgesamt",inYear:"Tauchgänge {0}",certified:"Zertifizierte Schüler",thTotal:"Gesamt"}
+};
+let LANG = 'fr';
+const tr = (k,...a) => { let s = I18N[LANG][k] ?? I18N.fr[k] ?? k; a.forEach((v,i)=>s=s.replace('{'+i+'}',v)); let c='PHP'; try{ c=CUR(); }catch(e){} return s.replace(/\{c\}/g, c); };
+const LOC = () => ({fr:'fr-FR',en:'en-GB',de:'de-DE'})[LANG]||'en-GB';
+const nW = (n,one,many) => `${n} ${tr(n>1?many:one)}`;
+const gName = g => g==='Spécialités' ? tr('gSpe') : g==='Courses' ? tr('gCourses') : g;
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent = e.closest('nav') ? tr(e.dataset.t).replace(' ','\n') : tr(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=tr(e.dataset.tp));
+  document.querySelectorAll('.lang button,.langmenu button').forEach(b=>b.classList.toggle('on', b.dataset.l===LANG));
+  document.querySelectorAll('[data-th]').forEach(e=>e.textContent = tr(e.dataset.th).replace(/^\S+\s/,''));
+  const lb=document.getElementById('langBtn'); if(lb) lb.textContent='🌐 '+LANG.toUpperCase();
+}
+function setLang(l){ LANG = l; db.lang = l; save(); applyLang(); refresh(); }
+
+// ---------- DONNÉES ----------
+const KEY = 'mesPlongees_v1';
+const DEFAULT_RATES = [   // groupe Fun dive
+  {group:'Fun dive', name:'Fun dive',   base:500, extra:100, incl:2, bonus:0},
+  {group:'Fun dive', name:'Night Dive', base:500, extra:100, incl:2, bonus:100},
+];
+const DEFAULT_COURSES = [   // dans l'ordre voulu
+  {group:'Courses',     code:'TS',          price:1000,  days:1,    color:'#e08a00'},
+  {group:'Courses',     code:'Refresh',     price:1000,  days:1,    color:'#7c4dce'},
+  {group:'Courses',     code:'OWD',         price:6000,  days:3,    color:'#0b6fa4'},
+  {group:'Courses',     code:'AOD',         price:5000,  days:2,    color:'#0e8a62'},
+  {group:'Courses',     code:'Rescue',      price:5000,  days:3,    color:'#c62828'},
+  {group:'Courses',     code:'DM',          price:20000, days:null, color:'#263238'},
+  {group:'Spécialités', code:'Nitrox',      price:2000,  days:1,    color:'#d81b60'},
+  {group:'Spécialités', code:'Deep',        price:4500,  days:2,    color:'#283593'},
+  {group:'Spécialités', code:'React Right', price:2000,  days:1,    color:'#00838f'},
+];
+const C_GROUPS = ['Courses','Spécialités'];
+const CERTS = ['OWD','AOWD','Rescue','DM','Instructor'];
+const CERT_OF = {OWD:'OWD', AOD:'AOWD', AOWD:'AOWD', RESCUE:'Rescue', DM:'DM'};
+const DEFAULT_SITES = ['District 1','District 2','House Reef','Malatapay','El Dorado','Kagamas','Apo Island'];
+const CENTER_COLORS = ['#0b6fa4','#e0602a','#2e9d5b','#8e44ad','#c0392b','#16a085'];
+const PALETTE = ['#6d4c41','#ef6c00','#5e35b1','#00897b','#ad1457','#3949ab','#7cb342','#546e7a'];
+const clone = a => a.map(x=>({...x}));
+let db = load();
+try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+function load(){
+  let d=null;
+  try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!d || !d.days) d = {v:3, rates:clone(DEFAULT_RATES), courseRates:clone(DEFAULT_COURSES), days:{}, courses:[], notes:{}, sites:[...DEFAULT_SITES], sitesApo:1};
+  if(!d.centers){
+    // mises à niveau des anciennes versions
+    if(!d.rates || d.rates.some(r=>!r.group)) d.rates = clone(DEFAULT_RATES);
+    d.rates = d.rates.filter(r=>!['Courses','Try scuba'].includes(r.name));
+    for(const k in d.days) d.days[k].forEach(x=>{ if(x.act==='Guiding') x.act='Fun dive'; });
+    if(!d.courseRates) d.courseRates = clone(DEFAULT_COURSES);
+    if(!d.sites) d.sites = [...DEFAULT_SITES];
+    if(!d.sitesApo){ if(!d.sites.includes('Apo Island')) d.sites.push('Apo Island'); }
+    if(d.v!==3){                                 // v3 : groupes Fun dive / Courses / Spécialités
+      d.rates = clone(DEFAULT_RATES);
+      d.courseRates.forEach(r=>{ r.group = r.group || 'Courses'; });
+      DEFAULT_COURSES.forEach(r=>{ if(!d.courseRates.some(x=>x.code===r.code)) d.courseRates.push({...r}); });
+    }
+    // v4 : plusieurs dive centers — tout l'existant va dans « La Tortue »
+    d.centers = [{id:'c1', name:'La Tortue Diving Center', cur:'PHP', color:CENTER_COLORS[0], rates:d.rates, courseRates:d.courseRates, sites:d.sites}];
+    d.active = 'c1';
+    for(const k in d.days) d.days[k].forEach(x=>x.ce='c1');
+    (d.courses||[]).forEach(c=>c.ce='c1');
+    delete d.rates; delete d.courseRates; delete d.sites; delete d.sitesApo; d.v = 4;
+  }
+  if(!d.courses) d.courses = [];
+  if(!d.notes) d.notes = {};
+  if(!d.students) d.students = [];
+  // Training Records : pas pour Try Scuba ni Refresh (gérés par le centre)
+  d.centers.forEach(ce=>ce.courseRates.forEach(r=>{ if(r.tr===undefined) r.tr = !['TS','Refresh'].includes(r.code);
+    if(r.cert===undefined) r.cert = CERT_OF[String(r.code).toUpperCase()] || ''; }));
+  d.students.forEach(s=>{ if(s.lastN!=null && !s.lastAt) s.lastAt = keyD(new Date()); });
+  return wire(d);
+}
+// db.rates / db.courseRates / db.sites = ceux du dive center actif
+function wire(d){
+  if(!d.centers.some(c=>c.id===d.active)) d.active = d.centers[0].id;
+  ['rates','courseRates','sites'].forEach(p=>Object.defineProperty(d,p,{configurable:true,enumerable:false,
+    get(){ return d.centers.find(c=>c.id===d.active)[p]; }, set(v){ d.centers.find(c=>c.id===d.active)[p]=v; }}));
+  return d;
+}
+const centerOf = id => db.centers.find(c=>c.id===id) || db.centers[0];
+const ACT = () => centerOf(db.active);
+const CUR = ce => centerOf(ce||db.active).cur;
+const isA = x => (x.ce||db.centers[0].id)===db.active;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ say(tr('saveFail')); } }
+
+// ---------- CALCULS ----------
+const rateOf = (n,ce) => centerOf(ce||db.active).rates.find(x=>x.name===n);
+const cRateOf = (c,ce) => centerOf(ce||db.active).courseRates.find(x=>x.code===c);
+function diveAmount(dv){
+  const r = rateOf(dv.act,dv.ce); if(!r || !dv.divers) return 0;
+  return Number(r.base) + Number(r.extra) * Math.max(0, dv.divers - Math.max(1, Number(r.incl))) + Number(r.bonus||0) * dv.divers;
+}
+const courseAmount = c => (cRateOf(c.code,c.ce)?.price||0) * (c.students||0);
+const courseEnd = c => addDays(c.start, Math.max(1,c.days||1)-1);
+const coursesOn = k => db.courses.filter(c => c.start<=k && k<=courseEnd(c));
+// Compta : la commission d'un cours compte le jour où il se termine
+const dayDives = k => (db.days[k]||[]).filter(isA).reduce((s,d)=>s+diveAmount(d),0);
+const dayCourses = k => db.courses.filter(c=>isA(c)&&courseEnd(c)===k).reduce((s,c)=>s+courseAmount(c),0);
+const dayTotal = k => dayDives(k) + dayCourses(k);
+
+// ---------- DÉCORS PAR MOIS ----------
+const THEMES = [
+ /*janv*/ {name:'Tortue',          sea:['#1f9bb0','#0d5a6e','#04222b'], sun:'#e9fff0', sx:.85, coral:'#052a33', fish:'#3fb6c4', cr:'turtle',   cc:'#4cc3b0', pri:'#0e7c86', pri2:'#0a4650'},
+ /*févr*/ {name:'Méduses',         sea:['#5b5fc7','#2b2d7a','#0c0d2e'], sun:'#ffe1fa', sx:.2,  coral:'#0f1035', fish:'#8f8ff0', cr:'jelly',    cc:'#f3a6ff', pri:'#5a4fcf', pri2:'#2b2770'},
+ /*mars*/ {name:'Requin-baleine',  sea:['#2aa7d6','#0e5d8f','#03203a'], sun:'#eafcff', sx:.7,  coral:'#04233d', fish:'#4cc0ee', cr:'whale',    cc:'#3b8fc4', pri:'#0d7bb8', pri2:'#0a3f63'},
+ /*avr*/  {name:'Banc de poissons',sea:['#2ec4c4','#0b7a8c','#032a33'], sun:'#fff6cf', sx:.9,  coral:'#03323a', fish:'#e8d36a', cr:'school',   cc:'#ffe48a', pri:'#0b8a94', pri2:'#06484f'},
+ /*mai*/  {name:'Poisson-clown',   sea:['#38c9d8','#0d86a3','#043447'], sun:'#fff3e0', sx:.15, coral:'#053a4b', fish:'#7ee3ef', cr:'clown',    cc:'#ff8a2a', pri:'#0f8fae', pri2:'#074b5e'},
+ /*juin*/ {name:'Requin',          sea:['#4a8fc2','#21507a','#0a1f33'], sun:'#f0f7ff', sx:.8,  coral:'#0b2236', fish:'#7fb3dd', cr:'shark',    cc:'#5f8fb8', pri:'#2c6fa3', pri2:'#163b5a'},
+ /*juil*/ {name:'Tortue',          sea:['#22b8e6','#0a72b0','#03294a'], sun:'#ffffff', sx:.5,  coral:'#032b4b', fish:'#6fd3f5', cr:'turtle',   cc:'#3cc7a8', pri:'#0a7fc0', pri2:'#06406a'},
+ /*août*/ {name:'Pieuvre',         sea:['#6a5acd','#33287a','#100b2b'], sun:'#ffe9d6', sx:.25, coral:'#150f35', fish:'#a99af2', cr:'octopus',  cc:'#ff7f6e', pri:'#5b49c2', pri2:'#2c2266'},
+ /*sept*/ {name:'Barracudas',      sea:['#2fb58f','#0e6b5c','#032821'], sun:'#f3ffe6', sx:.75, coral:'#032a22', fish:'#c9e9df', cr:'school',   cc:'#d8f2ea', pri:'#0f8a6c', pri2:'#074536'},
+ /*oct*/  {name:'Requin',          sea:['#2f6d8f','#173a55','#06121d'], sun:'#ffd08a', sx:.85, coral:'#07141f', fish:'#e3a95e', cr:'shark',    cc:'#3d6f8f', pri:'#c46a1a', pri2:'#1c3a52'},
+ /*nov*/  {name:'Méduses',         sea:['#1d8f9e','#0c4d63','#041c26'], sun:'#ffe0ef', sx:.8,  coral:'#03202b', fish:'#62c4cf', cr:'jelly',    cc:'#ff9ccc', pri:'#0d7f8f', pri2:'#073e4b'},
+ /*déc*/  {name:'Raie manta',      sea:['#1b7fb8','#0c4a7d','#041a2f'], sun:'#e8fff4', sx:1,   coral:'#06233d', fish:'#2a86c4', cr:'manta',    cc:'#2b93d1', pri:'#0b6fa4', pri2:'#0b3d5c'},
+];
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const CREATURES = {
+  manta: c=>`<g fill="${c}" opacity=".7" transform="translate(150 170) rotate(28 100 100) scale(1.15)"><path d="M100 20C110 20 118 30 120 40C150 45 185 70 200 100C170 92 140 90 125 95C120 110 110 125 100 130C90 125 80 110 75 95C60 90 30 92 0 100C15 70 50 45 80 40C82 30 90 20 100 20ZM92 24L86 8L97 20ZM108 24L114 8L103 20Z"/><path d="M100 128Q104 170 94 215" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+     <g fill="${c}" opacity=".45" transform="translate(40 560) rotate(-12 100 100) scale(.45)"><path d="M100 20C110 20 118 30 120 40C150 45 185 70 200 100C170 92 140 90 125 95C120 110 110 125 100 130C90 125 80 110 75 95C60 90 30 92 0 100C15 70 50 45 80 40C82 30 90 20 100 20Z"/></g>`,
+  turtle: (c,seed)=>{ const t=(x,y,s,r,o)=>`<g fill="${c}" opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})">
+      <path d="M118 78Q150 30 182 38Q160 62 134 90Z"/><path d="M118 122Q150 170 182 162Q160 138 134 110Z"/>
+      <path d="M62 84Q40 62 26 66Q40 82 66 94Z"/><path d="M62 116Q40 138 26 134Q40 118 66 106Z"/>
+      <ellipse cx="96" cy="100" rx="52" ry="38"/><ellipse cx="158" cy="100" rx="16" ry="12"/><path d="M44 100L28 96L30 104Z"/>
+      <g fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"><path d="M80 80L112 80L122 100L112 120L80 120L70 100Z"/><path d="M80 80L66 70M112 80L124 70M122 100L146 100M112 120L124 130M80 120L66 130M70 100L46 100"/></g></g>`;
+      return (seed>1100? t(20,260,1.1,12,.75)+t(250,520,.45,-15,.45) : t(120,150,1.2,-18,.75)+t(30,560,.5,10,.45)); },
+  whale: c=>{ const sp=[]; const r=rng(5); for(let i=0;i<40;i++) sp.push(`<circle cx="${60+r()*120}" cy="${86+r()*26}" r="${1.2+r()*1.6}"/>`);
+      return `<g transform="translate(40 230) rotate(-8) scale(1.7)" opacity=".75"><path fill="${c}" d="M30 100L5 62L45 90Q100 74 140 80L150 58L160 82Q188 86 198 96Q198 108 160 114L150 126L140 116Q95 122 45 110L8 138Z"/><g fill="#ffffff" opacity=".35">${sp.join('')}</g></g>`; },
+  shark: c=>{ const s=(x,y,k,r,o)=>`<path fill="${c}" opacity="${o}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})" d="M30 100L5 68L45 92Q100 78 135 82L150 55L160 84Q185 90 197 100Q185 108 160 112L150 124L140 114Q95 118 45 108L10 132Z"/>`;
+      return s(120,170,1.3,-6,.8)+s(-10,520,.6,4,.5)+s(250,600,.35,-3,.4); },
+  jelly: c=>{ const r=rng(11); let s=''; [[300,180,1.6],[90,300,1.1],[250,420,.8],[140,520,.6],[330,520,.5],[60,160,.5]].forEach(([x,y,k])=>{
+      s+=`<g transform="translate(${x} ${y}) scale(${k})" opacity="${.45+r()*.3}"><path fill="${c}" d="M-22 0C-22-26 22-26 22 0Q11 6 0 2Q-11 6-22 0Z"/><g fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round">`+
+      [-16,-8,0,8,16].map(dx=>`<path d="M${dx} 2q${6*(r()-.5)*4} 18 0 34t0 34"/>`).join('')+`</g></g>`; }); return s; },
+  octopus: c=>{ let a=''; for(let i=0;i<8;i++){ const sx=-21+i*6, ex=(i-3.5)*20, cu=i<4?-16:16;
+      a+=`<path d="M${sx} 28C${sx} 70 ${ex} 60 ${ex} 100S${ex+cu} 135 ${ex+cu/3} 142" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`; }
+      return `<g opacity=".8" transform="translate(250 200) rotate(-12) scale(1.5)"><path fill="${c}" d="M-28 30C-36-10-24-48 0-48S36-10 28 30Z"/><circle cx="-9" cy="14" r="4" fill="#fff" opacity=".55"/><circle cx="9" cy="14" r="4" fill="#fff" opacity=".55"/>${a}</g>`; },
+  clown: c=>{ const f=(x,y,k,o)=>`<g transform="translate(${x} ${y}) scale(${k})" opacity="${o}"><ellipse rx="26" ry="15" fill="${c}"/><path d="M22 0L38 -12L38 12Z" fill="${c}"/><path d="M-8 -14Q-2 0-8 14M8 -14Q14 0 8 14" stroke="#fff" stroke-width="5" fill="none"/><circle cx="-16" cy="-3" r="2.5" fill="#222"/></g>`;
+      let an=''; const r=rng(3); for(let i=0;i<26;i++){ const x=230+i*6, h=40+r()*40; an+=`<path d="M${x} 860Q${x+(r()-.5)*30} ${860-h/2} ${x+(r()-.5)*20} ${860-h}" stroke="#b46bd1" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+      return an+f(260,300,2.2,.85)+f(320,380,1.2,.7)+f(110,470,.8,.55); },
+  school: c=>{ const r=rng(9); let s=''; for(let i=0;i<120;i++){ const a=r()*Math.PI*2, rad=40+r()*110, x=200+Math.cos(a)*rad*1.1, y=330+Math.sin(a)*rad*.8, k=.8+r()*.9;
+      s+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(a*180/Math.PI+90).toFixed(0)}) scale(${k.toFixed(2)})" opacity="${(.35+r()*.45).toFixed(2)}"><ellipse rx="9" ry="2.6"/><path d="M8 0L13-3L13 3Z"/></g>`; }
+      return `<g fill="${c}">${s}</g>`; },
+};
+function buildBg(t, seed){
+  const u='m'+seed;
+  const W=400,H=860,r=rng(seed), out=[];
+  const branch=(x,y,a,l,w,d)=>{ if(!d||l<6) return; const x2=x+Math.cos(a)*l, y2=y-Math.sin(a)*l;
+    out.push(`<path d="M${x|0} ${y|0}Q${((x+x2)/2+(r()-.5)*12)|0} ${((y+y2)/2+(r()-.5)*12)|0} ${x2|0} ${y2|0}" stroke-width="${w.toFixed(1)}"/>`);
+    const n=r()<.33?3:2; for(let i=0;i<n;i++) branch(x2,y2,a+(r()-.5)*1.4,l*(.6+r()*.2),Math.max(1.2,w*.7),d-1); };
+  [[-10,860,1.25,95,14,6],[40,860,1.45,80,11,6],[10,700,.9,60,8,5],[120,875,1.6,55,9,5],[330,880,1.7,45,8,5],[385,870,1.9,50,9,5]].forEach(p=>branch(...p));
+  const fish=(x,y,k,o,fl)=>`<g transform="translate(${x|0} ${y|0}) scale(${(k*fl).toFixed(2)} ${k.toFixed(2)})" opacity="${o.toFixed(2)}"><ellipse rx="6" ry="2.6"/><path d="M5 0L10-3L10 3Z"/></g>`;
+  let fs=''; for(let i=0;i<16;i++) fs+=fish(80+(r()-.5)*70,300+(r()-.5)*30,.5+r()*.3,.3+r()*.2,1);
+  for(let i=0;i<14;i++) fs+=fish(250+(r()-.5)*80,560+(r()-.5)*30,.6+r()*.4,.35+r()*.25,-1);
+  let bb=''; for(let i=0;i<70;i++) bb+=`<circle cx="${(r()*W)|0}" cy="${(80+r()*740)|0}" r="${(.8+r()*1.8).toFixed(1)}" opacity="${(.15+r()*.3).toFixed(2)}"/>`;
+  const sx=t.sx*W, rays=[[-120,-40,.5],[20,90,.35],[160,230,.45],[290,330,.3],[380,440,.3]].map(([a,b,o])=>`<path d="M${sx} -10L${a+(t.sx-1)*300} 860L${b+(t.sx-1)*300} 860Z" opacity="${o}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+  <linearGradient id="${u}sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sea[0]}"/><stop offset=".45" stop-color="${t.sea[1]}"/><stop offset="1" stop-color="${t.sea[2]}"/></linearGradient>
+  <radialGradient id="${u}sun" cx="${t.sx}" cy="0" r="1"><stop offset="0" stop-color="${t.sun}" stop-opacity=".7"/><stop offset=".35" stop-color="${t.sun}" stop-opacity=".15"/><stop offset="1" stop-color="${t.sun}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${u}ray" x1="${t.sx}" y1="0" x2="${1-t.sx}" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#${u}sea)"/><rect width="${W}" height="${H}" fill="url(#${u}sun)"/>
+  <g fill="url(#${u}ray)">${rays}</g><g fill="#e6f7ff">${bb}</g>${CREATURES[t.cr](t.cc,seed)}<g fill="${t.fish}">${fs}</g>
+  <path fill="${t.coral}" opacity=".9" d="M0 640C40 650 60 700 55 760C90 780 140 820 200 830C260 820 300 840 400 830L400 860L0 860Z"/>
+  <g fill="none" stroke="${t.coral}" stroke-linecap="round" opacity=".85">${out.join('')}</g></svg>`;
+}
+let bgMonth = -1;
+function applyTheme(){
+  const m = cur.getMonth(); if(m===bgMonth) return; bgMonth = m;
+  const t = THEMES[m];
+  document.getElementById('bg').innerHTML = buildBg(t, 1000+m*37);
+  document.documentElement.style.setProperty('--pri', t.pri);
+  document.documentElement.style.setProperty('--pri2', t.pri2);
+  document.querySelector('meta[name=theme-color]').setAttribute('content', t.pri2);
+}
+
+// ---------- MOIS / ONGLETS ----------
+let cur = new Date(); cur.setDate(1);
+let view = 'home';
+function moveMonth(n){ cur.setMonth(cur.getMonth()+n); refresh(); }
+function tab(t){
+  if(view==='home') history.pushState({v:t},''); else history.replaceState({v:t},'');
+  view = t;
+  document.getElementById('v-home').classList.add('hidden');
+  document.querySelector('nav.tabs').classList.remove('hidden');
+  ['plan','compta','stats','students','set'].forEach(x=>{
+    document.getElementById('v-'+x).classList.toggle('hidden', x!==t);
+    document.getElementById('t-'+x).classList.toggle('on', x===t);
+  });
+  const nh = ['set','stats','students'].includes(t);
+  document.querySelector('header').classList.toggle('hidden', nh);
+  document.body.classList.toggle('nohead', nh);
+  document.body.classList.remove('home');
+  refresh(); scrollTo(0,0);
+}
+function showHome(){
+  view = 'home';
+  ['plan','compta','stats','students','set'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  document.getElementById('v-home').classList.remove('hidden');
+  document.querySelector('nav.tabs').classList.add('hidden');
+  document.querySelector('header').classList.add('hidden');
+  document.body.classList.add('nohead','home');
+  refresh(); scrollTo(0,0);
+}
+function goHome(){ if(history.state && history.state.v) history.back(); else showHome(); }
+addEventListener('popstate', ()=>{ if(view!=='home') showHome(); });
+function toggleLangMenu(e){ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('hidden'); }
+function pickLang(l){ document.getElementById('langMenu').classList.add('hidden'); setLang(l); }
+document.addEventListener('click', ()=>{ const m=document.getElementById('langMenu'); if(m) m.classList.add('hidden'); });
+function refresh(){
+  applyTheme(); updBadge(); autoCerts();
+  document.getElementById('mtitle').textContent = cur.toLocaleDateString(LOC(),{month:'long',year:'numeric'});
+  if(view==='home') document.getElementById('hsub').textContent = new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
+  if(view==='plan') renderPlan(); if(view==='compta') renderCompta(); if(view==='stats') renderStats(); if(view==='students') renderStudents(); if(view==='set') renderRates();
+}
+function monthInfo(){
+  const y=cur.getFullYear(), m=cur.getMonth();
+  return {y, m, nDays:new Date(y,m+1,0).getDate(), offset:(new Date(y,m,1).getDay()+6)%7};
+}
+
+// ---------- PLANNING ----------
+function renderPlan(){
+  const {y,m,nDays,offset} = monthInfo(), tk = todayK();
+  let h = [...tr('dow')].map(x=>`<div class="dow">${x}</div>`).join('') + '<div></div>'.repeat(offset);
+  for(let d=1; d<=nDays; d++){
+    const k = keyOf(y,m,d), dv = (db.days[k]||[]).length;
+    const chips = coursesOn(k).map(c=>`<span class="chip" style="background:${cRateOf(c.code,c.ce)?.color||'#555'}">${esc(c.code)}</span>`).join('');
+    const ko = db.courses.some(c=>c.start===k && needsTR(c) && (c.people||[]).some(id=>stuById(id)&&!trOk(c,id)));
+
+    const multi = db.centers.length>1 ? [...new Set([...(db.days[k]||[]).map(x=>x.ce),...coursesOn(k).map(x=>x.ce)])].map(ce=>`<i class="cdot" style="background:${centerOf(ce).color}"></i>`).join('') : '';
+    h += `<div class="day ${k===tk?'today':''}" onclick="openDay('${k}')"><span class="n">${d}${ko?'<b class="kob">!</b>':''}${multi}</span>${chips}${dv?`<span class="dv">${dv} 🤿</span>`:''}${db.notes[k]?'<span class="dv">📝</span>':''}</div>`;
+  }
+  document.getElementById('grid').innerHTML = h;
+  const mt = trMissing(tk), bn = document.getElementById('trBanner');
+  bn.classList.toggle('hidden', !mt.length);
+  bn.innerHTML = mt.length ? `<div style="cursor:pointer" onclick="openDay('${tk}')">⚠️ <b>Training Records ${tr('trNotOk')}</b> : ${trList(mt)}</div>` : '';
+  const up = db.courses.filter(c=>courseEnd(c)>=tk).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,8);
+  document.getElementById('upcoming').innerHTML = up.length ? up.map(c=>`
+    <div class="item row" onclick="openDay('${c.start}')" style="cursor:pointer">
+      <span><span class="chip" style="background:${cRateOf(c.code,c.ce)?.color||'#555'}">${esc(c.code)}</span>
+      ${dLabel(c.start)}${(c.days||1)>1?' → '+dLabel(courseEnd(c)):''} · ${nW(c.students,'student','students')}${c.note?` · ${esc(c.note)}`:''}${needsTR(c)&&(c.people||[]).some(id=>stuById(id)&&!trOk(c,id))?' ⚠️':''}</span>
+    </div>`).join('') : `<p class="small">${tr('noUpcoming')}</p>`;
+}
+
+// ---------- JOURNÉE ----------
+let openK = null;
+function openDay(k){
+  openK = k;
+  document.getElementById('dTitle').textContent = dLabel(k,{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('dNote').value = db.notes[k]||'';
+  fillSites(); fillStuNames();
+  renderDay();
+  document.getElementById('modal').classList.add('open');
+}
+function closeDay(){ document.getElementById('modal').classList.remove('open'); openK=null; refresh(); }
+const numOpts = (max,sel) => Array.from({length:max},(_,i)=>i+1).map(n=>`<option ${n==sel?'selected':''}>${n}</option>`).join('');
+let _t_renderDay;
+function renderDay(){ clearTimeout(_t_renderDay); _t_renderDay=setTimeout(_renderDay,0); }
+function _renderDay(){
+  // cours en cours ce jour
+  const cs = coursesOn(openK);
+  document.getElementById('dCourses').innerHTML = cs.map(c=>{
+    const i = db.courses.indexOf(c), dayN = Math.round((toDate(openK)-toDate(c.start))/864e5)+1;
+    const cen = centerOf(c.ce), tag = db.centers.length>1 ? ` <small style="color:${cen.color}">● ${esc(cen.name)}</small>` : '';
+    const codeOpts = C_GROUPS.map(g=>`<optgroup label="${gName(g)}">`+cen.courseRates.filter(r=>r.group===g).map(r=>`<option ${r.code===c.code?'selected':''}>${esc(r.code)}</option>`).join('')+'</optgroup>').join('');
+    return `<div class="item" style="border-left:4px solid ${cRateOf(c.code,c.ce)?.color||'#555'}">
+      <div class="hd"><span>${esc(c.code)} · ${tr('dayN',dayN,c.days||1)}${tag}</span><span class="price">${fmt(courseAmount(c))} ${cen.cur}</span></div>
+      <div class="small">${tr('fromTo',dLabel(c.start),dLabel(courseEnd(c)))}${courseEnd(c)!==openK?tr('commOn',dLabel(courseEnd(c))):''}</div>
+      <div class="cols" style="--n:3">
+        <div><label>${tr('lCourse')}</label><select onchange="updC(${i},'code',this.value)">${codeOpts}</select></div>
+        <div><label>${tr('lStudents')}</label><select onchange="updC(${i},'students',+this.value)">${numOpts(10,c.students)}</select></div>
+        <div><label>${tr('lDays')}${cRateOf(c.code,c.ce)&&!cRateOf(c.code,c.ce).days?tr('approx'):''}</label><input type="number" min="1" inputmode="numeric" value="${c.days||''}" onchange="updC(${i},'days',Math.max(1,+this.value||1))"></div>
+      </div>
+      ${peopleBlock('c',i,c)}
+      <label>${tr('lNote')}</label><input value="${esc(c.note)}" onchange="updC(${i},'note',this.value)">
+      <button class="danger" style="margin-top:8px" onclick="delCourse(${i})">${tr('delCourse')}</button>
+    </div>`;
+  }).join('') || `<p class="small">${tr('noCourseDay')}</p>`;
+  // plongées
+  const list = db.days[openK]||[];
+  const actOpts = (sel,ce) => { const rs=centerOf(ce).rates; return [...new Set(rs.map(r=>r.group))].map(g=>`<optgroup label="${esc(g)}">`+rs.filter(r=>r.group===g).map(r=>`<option ${r.name===sel?'selected':''}>${esc(r.name)}</option>`).join('')+'</optgroup>').join(''); };
+  document.getElementById('fdN').textContent = list.length;
+  document.getElementById('dives').innerHTML = list.map((d,i)=>{ const np=(d.people||[]).length, open=openPeople.has(openK+'#'+i); return `
+    <div class="item fd">
+      <div class="hd"><span>${tr('diveN',i+1)}${db.centers.length>1?` <small style="color:${centerOf(d.ce).color}">● ${esc(centerOf(d.ce).name)}</small>`:''}</span>
+        <span class="row" style="gap:6px"><span class="price">${fmt(diveAmount(d))} ${CUR(d.ce)}</span><button class="danger mini" onclick="delDive(${i})" aria-label="${tr('del')}">✕</button></span></div>
+      <div class="row" style="gap:8px">
+        <select style="flex:1" onchange="upd(${i},'act',this.value)" aria-label="${tr('lAct')}">${actOpts(d.act,d.ce)}</select>
+        <div class="step" aria-label="${tr('lDivers')}"><button onclick="stepDivers(${i},-1)">−</button><b>${d.divers}</b><button onclick="stepDivers(${i},1)">+</button></div>
+      </div>
+      <div class="small" style="text-align:right;margin-top:2px">${nW(d.divers,'diver','divers')}</div>
+      <input list="sites" autocomplete="off" value="${esc(d.site)}" placeholder="Dive site · ${tr('sitePh')}" onchange="upd(${i},'site',this.value)" style="margin-top:6px">
+      <button class="ghost mini" style="margin-top:8px" onclick="togglePeople(${i})">👤 ${tr('names')}${np?` (${np})`:''} ${open?'▴':'▾'}</button>
+      ${open ? peopleBlock('d',i,d) : ''}
+    </div>`; }).join('') || `<p class="small">${tr('noDiveDay')}</p>`;
+  document.getElementById('dTotal').textContent = fmt(dayTotal(openK))+' '+CUR();
+  const miss = trMissing(openK), w = document.getElementById('dWarn');
+  w.classList.toggle('hidden', !miss.length);
+  w.innerHTML = miss.length ? `⚠️ <b>Training Records</b> ${tr('trNotOk')} : ${trList(miss)}` : '';
+}
+// ---------- ÉLÈVES LIÉS À UN COURS / UNE PLONGÉE ----------
+const UNITS = ['d','w','m','y'];
+const stuById = id => db.students.find(s=>s.id===id);
+const stuName = s => ((s.first||'')+' '+(s.last||'')).trim();
+const itemOf = (k,i) => k==='c' ? db.courses[i] : db.days[openK][i];
+// Dernière plongée = la plus récente entre ce que tu as saisi et ses plongées/cours avec toi
+const U_DAYS = {d:1, w:7, m:30.44, y:365.25};
+function lastDate(s){
+  const tk = todayK(); let best = null;
+  if(s.lastN!=null && s.lastN!=='') best = addDays(s.lastAt||tk, -Math.round(s.lastN*U_DAYS[s.lastU||'m']));
+  db.courses.forEach(c=>{ if((c.people||[]).includes(s.id) && c.start<=tk){ const e=courseEnd(c)<tk?courseEnd(c):tk; if(!best||e>best) best=e; } });
+  for(const k in db.days) if(k<=tk && db.days[k].some(d=>(d.people||[]).includes(s.id)) && (!best||k>best)) best=k;
+  return best;
+}
+function lastNU(s){
+  const ld = lastDate(s); if(!ld) return {n:'', u:s.lastU||'m'};
+  const days = Math.max(0, Math.round((toDate(todayK())-toDate(ld))/864e5));
+  if(days<14) return {n:days, u:'d'};
+  if(days<60) return {n:Math.round(days/7), u:'w'};
+  if(days<730) return {n:Math.round(days/30.44), u:'m'};
+  return {n:Math.round(days/365.25), u:'y'};
+}
+function lastDiveFields(s){
+  const v = lastNU(s);
+  return `<div class="row" style="gap:6px"><input type="number" min="0" inputmode="numeric" style="width:70px;flex:none" value="${v.n}" placeholder="–" onchange="setLast(${s.id},this.parentNode)">
+    <select onchange="setLast(${s.id},this.parentNode)">${UNITS.map(u=>`<option value="${u}" ${v.u===u?'selected':''}>${tr('u_'+u)}</option>`).join('')}</select></div>`;
+}
+function setLast(id,row){
+  const s = stuById(id); if(!s) return;
+  const n = row.querySelector('input').value, u = row.querySelector('select').value;
+  s.lastN = n==='' ? null : Math.max(0,+n); s.lastU = u; s.lastAt = todayK();
+  save(); if(openK) renderDay(); else renderStudents();
+}
+// Certification mise à jour quand un cours se termine (seulement vers le haut)
+function autoCerts(){
+  const tk = todayK(); let ch = false;
+  db.courses.forEach(c=>{ if(c.certDone || courseEnd(c)>tk) return;
+    const cert = cRateOf(c.code,c.ce)?.cert;
+    if(cert) (c.people||[]).forEach(id=>{ const s=stuById(id); if(s && CERTS.indexOf(cert)>CERTS.indexOf(s.cert||'')) s.cert=cert; });
+    c.certDone = true; ch = true; });
+  if(ch) save();
+}
+function peopleBlock(k,i,it){
+  const ps = (it.people||[]).map(stuById).filter(Boolean);
+  const withTR = k==='c' && needsTR(it);
+  return `<div class="people"><label>👤 ${tr(k==='c'?'lStudents':'lDivers')}</label>`+
+    ps.map(s=>{ const ok = !withTR || trOk(it,s.id); return `<div class="pers ${ok?'':'trko'}">
+      <div class="row"><b style="flex:1">${esc(stuName(s))||'?'}</b>${waLink(s,false)}<button class="danger mini" onclick="unlinkP('${k}',${i},${s.id})" aria-label="${tr('del')}">✕</button></div>
+      ${withTR ? `<label class="trbox"><input type="checkbox" ${ok?'checked':''} onchange="setTR('${k}',${i},${s.id},this.checked)"> Training Records OK ${ok?'✅':'⚠️'}</label>` : ''}
+      <label>${tr('certNow')}</label><select onchange="setStuId(${s.id},'cert',this.value)"><option value="">—</option>${CERTS.map(c=>`<option ${s.cert===c?'selected':''}>${c}</option>`).join('')}</select>
+      <label>${tr('lastDive')}</label>${lastDiveFields(s)}
+      </div>`; }).join('')+
+    `<div class="row" style="margin-top:6px"><input id="pin-${k}-${i}" list="stuNames" autocomplete="off" placeholder="${tr(k==='c'?'stuPh':'stuPhD')}" onkeydown="if(event.key==='Enter')linkP('${k}',${i})"><button class="ghost" style="flex:none" onclick="linkP('${k}',${i})">+</button></div></div>`;
+}
+// ---------- TRAINING RECORDS ----------
+const trOk = (it,id) => !!(it.trOk||{})[id];
+const needsTR = c => cRateOf(c.code,c.ce)?.tr !== false;
+function setTR(k,i,id,v){ const it=itemOf(k,i); it.trOk=it.trOk||{}; if(v) it.trOk[id]=true; else delete it.trOk[id]; save(); renderDay(); }
+function trMissing(k){                 // cours seulement : alerte de 2 jours avant le début jusqu'à la fin du cours
+  const out=[];
+  db.courses.forEach(c=>{ if(needsTR(c) && addDays(c.start,-2)<=k && k<=courseEnd(c)) (c.people||[]).forEach(id=>{ const s=stuById(id);
+    if(s && !trOk(c,id)) out.push({s, what: k<c.start ? c.code+' · '+tr('startsOn',dLabel(c.start)) : c.code}); }); });
+  return out;
+}
+const trList = m => m.map(x=>`${esc(stuName(x.s))} (${esc(x.what)})`).join(', ');
+function fillStuNames(){ document.getElementById('stuNames').innerHTML = db.students.map(s=>`<option value="${esc(stuName(s))}">`).join(''); }
+function linkP(k,i){
+  const inp = document.getElementById(`pin-${k}-${i}`), v = inp.value.trim(); if(!v) return;
+  const lv = v.toLowerCase();
+  let s = db.students.find(x=>stuName(x).toLowerCase()===lv);
+  if(!s){ const part = db.students.filter(x=>stuName(x).toLowerCase().includes(lv)); if(part.length===1) s = part[0]; }
+  if(!s){ const parts=v.split(/\s+/); s={id:Date.now(), first:parts.shift(), last:parts.join(' '), cert:''}; db.students.push(s); }
+  const it = itemOf(k,i); it.people = it.people||[];
+  if(!it.people.includes(s.id)) it.people.push(s.id);
+  const f = k==='c'?'students':'divers'; if((it[f]||0) < it.people.length) it[f] = it.people.length;
+  save(); fillStuNames(); renderDay();
+}
+function unlinkP(k,i,id){
+  const it=itemOf(k,i), before=(it.people||[]).length; it.people=(it.people||[]).filter(x=>x!==id);
+  const f = k==='c'?'students':'divers';
+  if(it.people.length<before) it[f] = Math.max(1, it.people.length, (it[f]||1)-1);   // un nom retiré = un élève de moins
+  save(); renderDay();
+}
+function setStuId(id,f,v){ const s=stuById(id); if(!s) return; s[f] = f==='lastN' ? (v===''?null:Math.max(0,+v)) : v; save(); }
+function setNote(v){ if(v.trim()) db.notes[openK]=v; else delete db.notes[openK]; save(); }
+function fillSites(){                  // sites déjà utilisés, les plus fréquents d'abord
+  const n = {}; db.sites.forEach(s=>n[s]=0);
+  for(const k in db.days) db.days[k].forEach(d=>{ const s=(d.site||'').trim(); if(s) n[s]=(n[s]||0)+1; });
+  const fav = ACT().favs||[];
+  document.getElementById('sites').innerHTML = Object.keys(n).sort((a,b)=>(fav.includes(b)-fav.includes(a)) || n[b]-n[a]).map(s=>`<option value="${esc(s)}">`).join('');
+}
+function addCourse(){
+  const r = db.courseRates[0];
+  db.courses.push({id:Date.now(), ce:db.active, code:r.code, start:openK, days:r.days||1, students:1, note:''});
+  save(); renderDay();
+  if(!r.days) updC(db.courses.length-1,'code',r.code);
+}
+async function updC(i,f,v){
+  const c = db.courses[i]; c[f]=v;
+  if(f==='code'){
+    const r=cRateOf(v,c.ce);
+    if(r && r.days) c.days=r.days;
+    else if(r){ const n = await ask(tr('askDays',v), false, c.days||1); if(n) c.days=n; }
+  }
+  save(); renderDay();
+}
+async function delCourse(i){
+  if(!await ask(tr('askDelCourse',db.courses[i].code))) return;
+  db.courses.splice(i,1); save(); renderDay();
+}
+const openPeople = new Set();
+function addDive(){                    // nouveau fun dive = copie du précédent (même activité, mêmes plongeurs), site à remplir
+  const l = db.days[openK] = db.days[openK]||[];
+  const prev = [...l].reverse().find(isA);
+  l.push(prev ? {ce:db.active, act:prev.act, divers:prev.divers, site:'', people:[...(prev.people||[])]} : {ce:db.active, act: db.rates[0]?.name||'', divers:1, site:''});
+  save(); renderDay();
+}
+async function setDiveCount(n){
+  const l = db.days[openK]||[];
+  if(n>0){ if(l.length<8) addDive(); return; }
+  if(!l.length) return;
+  const last = l[l.length-1];
+  if((last.site||'') || (last.people||[]).length || last.paid){ if(!await ask(tr('askDelDive'))) return; }
+  l.pop(); if(!l.length) delete db.days[openK]; save(); renderDay();
+}
+function stepDivers(i,n){ const d=db.days[openK][i]; d.divers = Math.min(20, Math.max(1, (d.divers||1)+n, (d.people||[]).length)); save(); renderDay(); }
+function togglePeople(i){ const key=openK+'#'+i; openPeople.has(key)?openPeople.delete(key):openPeople.add(key); renderDay(); }
+function upd(i,f,v){ db.days[openK][i][f]=v; save(); renderDay(); }
+async function delDive(i){
+  if(!await ask(tr('askDelDive'))) return;
+  db.days[openK].splice(i,1); if(!db.days[openK].length) delete db.days[openK];
+  openPeople.clear(); save(); renderDay();
+}
+
+// ---------- COMPTA ----------
+const GROUP_COLORS = {'Courses':'#0b6fa4','Spécialités':'#d81b60','Fun dive':'#1d8a5b'};
+let cMode = 'earned';
+function monthEntries(y,m,all){        // lignes comptables d'un mois ; all=false : seulement ce qui est terminé
+  const pre = keyOf(y,m,1).slice(0,7), tk = todayK(), rows=[];
+  for(const c of db.courses.filter(isA)){ const e=courseEnd(c); if(e.startsWith(pre) && (all || e<=tk))
+    rows.push({k:e, fut:e>tk, group:cRateOf(c.code,c.ce)?.group||'Courses', course:1,
+      label:`${c.code} · ${nW(c.students,'student','students')}${c.note?' · '+c.note:''}`, amt:courseAmount(c), items:[c]}); }
+  for(const k in db.days) if(k.startsWith(pre) && (all || k<=tk)){
+    const byG = {};
+    db.days[k].filter(isA).forEach(d=>{ const g=rateOf(d.act,d.ce)?.group||'Autres'; byG[g]=byG[g]||{n:0,amt:0,items:[]}; byG[g].n++; byG[g].amt+=diveAmount(d); byG[g].items.push(d); });
+    for(const g in byG) rows.push({k, fut:k>tk, group:g, label:`${gName(g)} · ${nW(byG[g].n,'dive','dives')}`, amt:byG[g].amt, items:byG[g].items});
+  }
+  rows.forEach(r=>{ r.paid = r.items.every(x=>x.paid); r.paidAmt = r.items.filter(x=>x.paid).reduce((s,x)=>s+(x.code?courseAmount(x):diveAmount(x)),0); });
+  return rows.sort((a,b)=>a.k.localeCompare(b.k));
+}
+function totalDue(){                   // tout ce qui est gagné et pas encore payé, tous mois confondus
+  const tk = todayK(); let s = 0;
+  db.courses.filter(isA).forEach(c=>{ if(courseEnd(c)<=tk && !c.paid) s+=courseAmount(c); });
+  for(const k in db.days) if(k<=tk) db.days[k].filter(isA).forEach(d=>{ if(!d.paid) s+=diveAmount(d); });
+  return s;
+}
+let rowsShown = [];
+function togglePaid(i){
+  const r = rowsShown[i]; if(!r || r.fut) return;
+  const v = !r.paid; r.items.forEach(x=>x.paid=v); save(); refresh();
+}
+async function payAll(){
+  const todo = rowsShown.filter(r=>!r.fut && !r.paid);
+  if(!todo.length) return say(tr('allPaid'));
+  const amt = todo.reduce((s,r)=>s+r.amt-r.paidAmt,0);
+  if(await ask(tr('askPayAll',fmt(amt)))){ todo.forEach(r=>r.items.forEach(x=>x.paid=true)); save(); refresh(); }
+}
+function renderStats(){
+  const tk = todayK(), yr = tk.slice(0,4);
+  let all=0, year=0;
+  for(const k in db.days) if(k<=tk){ const n=db.days[k].filter(isA).length; all+=n; if(k.startsWith(yr)) year+=n; }
+  document.getElementById('sDivesAll').textContent = fmt(all);
+  document.getElementById('sDivesYear').textContent = fmt(year);
+  document.getElementById('sYearLbl').textContent = tr('inYear',yr);
+  const done = db.courses.filter(c=>isA(c)&&courseEnd(c)<=tk);
+  document.getElementById('sCenter').textContent = db.centers.length>1 ? ACT().name : '';
+  const row = r => { const cs=done.filter(c=>c.code===r.code); return {r, y:cs.filter(c=>courseEnd(c).startsWith(yr)).reduce((s,c)=>s+c.students,0), a:cs.reduce((s,c)=>s+c.students,0)}; };
+  let html = `<tr><th></th><th class="r">${yr}</th><th class="r">${tr('thTotal')}</th></tr>`, ty=0, ta=0;
+  C_GROUPS.forEach(g=>{
+    html += `<tr><td colspan="3" style="font-weight:700;color:var(--pri2);border:0;padding-top:12px">${gName(g)}</td></tr>`;
+    db.courseRates.filter(r=>r.group===g).map(row).forEach(({r,y,a})=>{ ty+=y; ta+=a;
+      html += `<tr><td><span class="chip" style="background:${r.color}">${esc(r.code)}</span></td><td class="r">${y||'–'}</td><td class="r"><b>${a||'–'}</b></td></tr>`; });
+  });
+  html += `<tr><td><b>${tr('thTotal')}</b></td><td class="r"><b>${ty}</b></td><td class="r"><b>${ta}</b></td></tr>`;
+  document.getElementById('sCert').innerHTML = html;
+}
+function renderCompta(){
+  const fc = cMode==='fc';
+  document.getElementById('m-earned').classList.toggle('on',!fc);
+  document.getElementById('m-fc').classList.toggle('on',fc);
+  const {y,m,nDays,offset} = monthInfo(), rows = monthEntries(y,m,fc);
+  rowsShown = rows;
+  document.getElementById('payCard').classList.toggle('hidden', fc);
+  const total = rows.reduce((s,r)=>s+r.amt,0), done = rows.filter(r=>!r.fut).reduce((s,r)=>s+r.amt,0);
+  const paid = rows.reduce((s,r)=>s+r.paidAmt,0);
+  const pre = keyOf(y,m,1).slice(0,7), tk = todayK();
+  const nDiv = Object.keys(db.days).filter(k=>k.startsWith(pre) && (fc || k<=tk)).reduce((s,k)=>s+db.days[k].filter(isA).length,0);
+  const nCrs = rows.filter(r=>r.course).length;
+  document.getElementById('cLabel').textContent = fc ? tr('lblFc') : tr('lblEarned');
+  document.getElementById('cTotal').textContent = fmt(total)+' '+CUR();
+  document.getElementById('cSub').textContent = `${nCrs} ${tr('crsSpe')} · ${nW(nDiv,'dive','dives')}` + (fc ? tr('fcSub',fmt(done),fmt(total-done)) : '');
+  // paiements
+  document.getElementById('cPay').innerHTML = `
+    <div class="cols" style="--n:2">
+      <div><div class="small">${tr('paidMonth')}</div><b style="font-size:20px;color:var(--ok)">${fmt(paid)} ${CUR()}</b></div>
+      <div><div class="small">${tr('dueMonth')}</div><b style="font-size:20px;color:#c25e00">${fmt(done-paid)} ${CUR()}</b></div>
+    </div>
+    <div class="small" style="margin-top:8px">${tr('dueTotal')} <b style="color:#c25e00">${fmt(totalDue())} ${CUR()}</b></div>`;
+  const byG = {}; rows.forEach(r=>byG[r.group]=(byG[r.group]||0)+r.amt);
+  document.getElementById('cGroups').innerHTML = Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([g,v])=>`
+    <div style="margin:8px 0"><div class="row"><span>${esc(gName(g))}</span><b>${fmt(v)} ${CUR()}</b></div>
+    <div class="bar"><i style="width:${total?v/total*100:0}%;background:${GROUP_COLORS[g]||'#7a8b99'}"></i></div></div>`).join('');
+  // semaines (lundi → dimanche)
+  const weeks = [];
+  for(let d=1; d<=nDays; d++){
+    const w = Math.floor((offset+d-1)/7);
+    weeks[w] = weeks[w]||{from:d,to:d,t:0}; weeks[w].to=d;
+    const k = keyOf(y,m,d); weeks[w].t += rows.filter(r=>r.k===k).reduce((s,r)=>s+r.amt,0);
+  }
+  document.getElementById('cWeeks').innerHTML = weeks.map(w=>`<tr><td>${w.from} → ${w.to}</td><td class="r"><b>${fmt(w.t)}</b> ${CUR()}</td></tr>`).join('');
+  document.getElementById('cDetail').innerHTML = rows.length ?
+    `<tr><th>${tr('thDate')}</th><th>${tr('thWhat')}</th><th class="r">${CUR()}</th><th class="r">${tr('thPaid')}</th></tr>` + rows.map((r,i)=>`<tr class="${r.fut?'fut':''}">
+      <td style="white-space:nowrap;cursor:pointer" onclick="openDay('${r.k}')">${dLabel(r.k)}</td>
+      <td style="cursor:pointer" onclick="openDay('${r.k}')">${esc(r.label)}${r.fut?tr('upTag'):''}</td>
+      <td class="r">${fmt(r.amt)}</td>
+      <td class="r">${r.fut?'':`<button class="paid ${r.paid?'on':(r.paidAmt?'part':'')}" onclick="togglePaid(${i})" aria-label="Payé">${r.paid?'✓':(r.paidAmt?'½':'')}</button>`}</td></tr>`).join('')
+    : `<tr><td class="small">${tr('nothingMonth')}</td></tr>`;
+  // historique de tous les mois
+  const months = new Set([...Object.keys(db.days).filter(k=>k<=tk&&db.days[k].some(isA)).map(k=>k.slice(0,7)), ...db.courses.filter(isA).map(courseEnd).filter(e=>e<=tk).map(e=>e.slice(0,7))]);
+  const hist = [...months].sort().reverse().map(mk=>{ const [yy,mm]=mk.split('-').map(Number); const rs=monthEntries(yy,mm-1); return {yy,mm,t:rs.reduce((s,r)=>s+r.amt,0),due:rs.reduce((s,r)=>s+r.amt-r.paidAmt,0)}; });
+  const all = hist.reduce((s,h)=>s+h.t,0);
+  document.getElementById('cHist').innerHTML = hist.length ?
+    `<tr><th>${tr('thMonth')}</th><th class="r">${tr('earned')}</th><th class="r">${tr('thDue')}</th></tr>` +
+    hist.map(h=>`<tr onclick="cur=new Date(${h.yy},${h.mm-1},1);refresh();scrollTo(0,0)" style="cursor:pointer"><td style="text-transform:capitalize">${new Date(h.yy,h.mm-1,1).toLocaleDateString(LOC(),{month:'long',year:'numeric'})}</td><td class="r"><b>${fmt(h.t)}</b></td><td class="r" style="color:${h.due?'#c25e00':'var(--ok)'}">${h.due?fmt(h.due):'✓'}</td></tr>`).join('')
+    + `<tr><td><b>Total</b></td><td class="r"><b>${fmt(all)}</b></td><td class="r" style="color:#c25e00"><b>${fmt(totalDue())}</b></td></tr>`
+    : `<tr><td class="small">${tr('noData')}</td></tr>`;
+}
+
+// ---------- RÉCAP À COPIER ----------
+function recapText(){
+  const {y,m} = monthInfo(), tk = todayK(), pre = keyOf(y,m,1).slice(0,7);
+  let month = cur.toLocaleDateString(LOC(),{month:'long',year:'numeric'}); month = month[0].toUpperCase()+month.slice(1);
+  const d2 = k => k.slice(8)+'/'+k.slice(5,7);
+  const lines = [];
+  db.courses.filter(isA).forEach(c=>{ const e=courseEnd(c); if(e.startsWith(pre) && e<=tk)
+    lines.push({k:e, t:`${d2(c.start)}${c.start!==e?'→'+d2(e):''} ${c.code} · ${nW(c.students,'student','students')}${c.note?' ('+c.note+')':''} : ${fmt(courseAmount(c))}${c.paid?' ✓':''}`}); });
+  Object.keys(db.days).filter(k=>k.startsWith(pre) && k<=tk).forEach(k=>db.days[k].filter(isA).forEach(d=>
+    lines.push({k, t:`${d2(k)} ${d.act}${d.site?' · '+d.site:''} · ${nW(d.divers,'diver','divers')} : ${fmt(diveAmount(d))}${d.paid?' ✓':''}`})));
+  lines.sort((a,b)=>a.k.localeCompare(b.k));
+  const rows = monthEntries(y,m), total = rows.reduce((s,r)=>s+r.amt,0), paid = rows.reduce((s,r)=>s+r.paidAmt,0);
+  const byG = {}; rows.forEach(r=>byG[r.group]=(byG[r.group]||0)+r.amt);
+  return [`DIVE LOG PRO · ${ACT().name} · ${month} (${tr('recapAt')} ${d2(tk)})`, '',
+    ...(lines.length? lines.map(l=>l.t) : [tr('recapNothing')]), '',
+    ...Object.entries(byG).map(([g,v])=>`${gName(g)} : ${fmt(v)} ${CUR()}`),
+    `TOTAL : ${fmt(total)} ${CUR()}`, tr('recapPaid',fmt(paid),fmt(total-paid))].join('\n');
+}
+async function copyRecap(){
+  const txt = recapText();
+  try{ await navigator.clipboard.writeText(txt); say(tr('copied')); }
+  catch(e){ document.getElementById('recapBox').value = txt; document.getElementById('recapWrap').classList.remove('hidden'); }
+}
+
+// ---------- TARIFS ----------
+let _t_renderRates;
+function renderRates(){ clearTimeout(_t_renderRates); _t_renderRates=setTimeout(_renderRates,0); }
+const CERT_COLORS = {OWD:'#0b6fa4',AOWD:'#0e8a62',Rescue:'#c62828',DM:'#263238',Instructor:'#b8860b'};
+let _t_renderStudents;
+function renderStudents(){ clearTimeout(_t_renderStudents); _t_renderStudents=setTimeout(_renderStudents,0); }
+function _renderStudents(){
+  const L = db.students, q = (document.getElementById('stuSearch').value||'').toLowerCase().trim();
+  document.getElementById('stuSum').innerHTML = `<span class="small" style="align-self:center">${nW(L.length,'student','students')}</span>` +
+    CERTS.map(c=>{ const n=L.filter(s=>s.cert===c).length; return n?`<span class="chip" style="background:${CERT_COLORS[c]};font-size:12px;padding:3px 8px">${c} · ${n}</span>`:''; }).join('');
+  const list = L.map((s,i)=>({s,i})).filter(({s})=>!q || (s.first+' '+s.last+' '+(s.cert||'')).toLowerCase().includes(q))
+    .sort((a,b)=> (!!stuName(a.s) - !!stuName(b.s)) || (a.s.last||'').localeCompare(b.s.last||'') || (a.s.first||'').localeCompare(b.s.first||''));
+  document.getElementById('stuList').innerHTML = list.length ? `<div class="card stulist">`+list.map(({s,i})=>{ const op=openStu.has(s.id), nm=stuName(s); return `
+    <div class="stu ${op?'open':''}">
+      <div class="sturow">
+        <button class="stumain" onclick="toggleStu(${s.id})">
+          <span class="stubar" style="background:${CERT_COLORS[s.cert]||'#c5d0d8'}"></span>
+          <span class="stuname">${nm?`${esc(s.first||'')} <b>${esc((s.last||'').toUpperCase())}</b>`:`<i class="small">${tr('newStu')}</i>`}</span>
+          ${s.cert?`<span class="chip" style="background:${CERT_COLORS[s.cert]}">${s.cert}</span>`:''}
+          <span class="chev">${op?'▴':'▾'}</span>
+        </button>
+        ${waDigits(s)?`<a class="waicon" href="https://wa.me/${waDigits(s)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(nm)}">${WA_SVG}</a>`:'<span style="width:48px;flex:none"></span>'}
+      </div>
+      ${op ? `<div class="stubody">
+        <div class="cols">
+          <div><label>${tr('firstName')}</label><input value="${esc(s.first)}" onchange="setStu(${i},'first',this.value)" autocapitalize="words"></div>
+          <div><label>${tr('lastName')}</label><input value="${esc(s.last)}" onchange="setStu(${i},'last',this.value)" autocapitalize="characters"></div>
+        </div>
+        <label>WhatsApp</label>
+        <div class="row" style="gap:8px"><input type="tel" inputmode="tel" value="${esc(s.phone)}" placeholder="${tr('phonePh')}" onchange="setStu(${i},'phone',this.value)">${waLink(s,true)}</div>
+        <label>${tr('certNow')}</label><select onchange="setStu(${i},'cert',this.value)">
+          <option value="">—</option>${CERTS.map(c=>`<option ${s.cert===c?'selected':''}>${c}</option>`).join('')}</select>
+        <label>${tr('lastDive')}</label>${lastDiveFields(s)}
+        ${stuHistory(s)}
+        <button class="danger" style="margin-top:10px" onclick="delStudent(${i})">${tr('delStu')}</button>
+      </div>` : ''}
+    </div>`; }).join('')+`</div>` : `<div class="card small">${tr(L.length?'noMatch':'noStudents')}</div>`;
+}
+const openStu = new Set();
+const WA_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#fff" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.6 12.6c-.2.6-1.1 1.1-1.6 1.1-.4.1-1 .1-1.6-.1a12 12 0 0 1-5.2-4.4c-.6-.8-1-1.8-1-2.8 0-1 .5-1.5.7-1.7.2-.2.4-.3.6-.3h.4c.2 0 .3 0 .5.4l.7 1.6c.1.2.1.3 0 .5l-.3.4-.3.3c-.1.1-.2.3-.1.5.2.3.7 1.1 1.4 1.7.9.8 1.7 1.1 2 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>';
+const waDigits = s => String(s.phone||'').replace(/[^0-9]/g,'').replace(/^00/,'');
+function waLink(s,big){
+  const d = waDigits(s); if(!d) return '';
+  return big ? `<a class="wa big" href="https://wa.me/${d}" target="_blank" rel="noopener">${tr('waBtn')}</a>`
+             : `<a class="waicon" style="width:32px;height:32px;margin-right:6px" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_SVG}</a>`;
+}
+function toggleStu(id){ openStu.has(id) ? openStu.delete(id) : openStu.add(id); renderStudents(); }
+function stuHistory(s){
+  const ev = [];
+  db.courses.forEach(c=>{ if((c.people||[]).includes(s.id)) ev.push({k:c.start, t:c.code, col:cRateOf(c.code,c.ce)?.color||'#555'}); });
+  for(const k in db.days) db.days[k].forEach(d=>{ if((d.people||[]).includes(s.id)) ev.push({k, t:d.act+(d.site?' · '+d.site:''), col:'#1d8a5b'}); });
+  if(!ev.length) return '';
+  ev.sort((a,b)=>b.k.localeCompare(a.k));
+  return `<label>${tr('stuHist')}</label><div style="display:flex;flex-direction:column;gap:4px">`+ev.map(e=>
+    `<div class="small" style="cursor:pointer" onclick="cur=toDate('${e.k}');cur.setDate(1);tab('plan');openDay('${e.k}')"><span class="chip" style="background:${e.col}">${esc(e.t)}</span> ${dLabel(e.k,{day:'numeric',month:'short',year:'numeric'})}</div>`).join('')+'</div>';
+}
+function addStudent(){
+  const id = Date.now(); db.students.unshift({id, first:'', last:'', cert:''}); save();
+  openStu.clear(); openStu.add(id);
+  document.getElementById('stuSearch').value=''; renderStudents();
+  setTimeout(()=>document.querySelector('#stuList .stu.open input')?.focus(),50);
+}
+function setStu(i,f,v){ db.students[i][f] = f==='lastN' ? (v===''?null:Math.max(0,+v)) : String(v).trim(); save(); renderStudents(); }
+async function delStudent(i){ const s=db.students[i]; if(await ask(tr('askDel',((s.first||'')+' '+(s.last||'')).trim()||'?'))){ const id=s.id; db.students.splice(i,1);
+  db.courses.forEach(c=>{ if(c.people) c.people=c.people.filter(x=>x!==id); });
+  for(const k in db.days) db.days[k].forEach(d=>{ if(d.people) d.people=d.people.filter(x=>x!==id); });
+  save(); renderStudents(); } }
+function renderCenters(){
+  document.getElementById('centerList').innerHTML = db.centers.map((c,i)=>`
+    <div class="item" style="border-left:5px solid ${c.color};${c.id===db.active?'background:#eef6fb':''}">
+      <div class="row">
+        <input value="${esc(c.name)}" onchange="setCenter(${i},'name',this.value)" aria-label="Nom">
+        <input value="${esc(c.cur)}" style="width:80px;flex:none;text-transform:uppercase" maxlength="4" onchange="setCenter(${i},'cur',this.value.toUpperCase()||'PHP')" aria-label="Devise">
+      </div>
+      <div class="row" style="margin-top:8px">
+        ${c.id===db.active ? `<b style="color:var(--ok)">✓ ${tr('activeC')}</b>` : `<button onclick="useCenter('${c.id}')">${tr('useC')}</button>`}
+        ${db.centers.length>1 ? `<button class="danger" onclick="delCenter(${i})">${tr('del')}</button>` : ''}
+      </div>
+    </div>`).join('');
+  document.getElementById('ratesFor').textContent = db.centers.length>1 ? '▼ '+tr('ratesFor',ACT().name) : '';
+}
+function setCenter(i,f,v){ v=String(v).trim(); if(!v) return renderCenters(); db.centers[i][f]=v; save(); renderCenters(); updBadge(); }
+function useCenter(id){ db.active=id; save(); updBadge(); refresh(); }
+function addCenter(){
+  const a = ACT(), id = 'c'+Date.now();
+  db.centers.push({id, name:tr('newCenter'), cur:'EUR', color:CENTER_COLORS[db.centers.length%CENTER_COLORS.length],
+    rates:clone(a.rates), courseRates:clone(a.courseRates), sites:[]});
+  save(); renderRates();
+}
+async function delCenter(i){
+  const c = db.centers[i];
+  const used = db.courses.some(x=>x.ce===c.id) || Object.values(db.days).some(l=>l.some(x=>x.ce===c.id));
+  if(used) return say(tr('centerUsed',c.name));
+  if(await ask(tr('askDel',c.name))){ db.centers.splice(i,1); if(db.active===c.id) db.active=db.centers[0].id; save(); updBadge(); renderRates(); }
+}
+function updBadge(){
+  const b = document.getElementById('cBadge');
+  b.textContent = ACT().name+' · '+ACT().cur+(db.centers.length>1?' ▾':'');
+  b.classList.toggle('hidden', db.centers.length<2);
+}
+function pickCenter(){
+  if(db.centers.length<2) return;
+  const d = document.getElementById('dlg');
+  document.getElementById('dlgMsg').innerHTML = `<b>${tr('pickC')}</b>`+db.centers.map(c=>`<button class="ghost" style="display:block;width:100%;margin-top:8px;text-align:left;border-left:5px solid ${c.color}" onclick="document.getElementById('dlg').classList.remove('open');useCenter('${c.id}')">${c.id===db.active?'✓ ':''}${esc(c.name)} · ${esc(c.cur)}</button>`).join('');
+  document.getElementById('dlgNum').style.display='none';
+  document.getElementById('dlgNo').style.display='';
+  document.getElementById('dlgYes').style.display='none';
+  document.getElementById('dlgNo').onclick=()=>d.classList.remove('open');
+  d.classList.add('open');
+}
+function _renderRates(){
+  renderCenters();
+  const fav = ACT().favs||[];
+  const ss = [...db.sites].sort((a,b)=>(fav.includes(b)-fav.includes(a)));
+  document.getElementById('siteList').innerHTML = ss.map(s=>{ const i=db.sites.indexOf(s), f=fav.includes(s); return `
+    <div class="row site"><button class="star ${f?'on':''}" onclick="toggleFav(${i})" aria-label="Favori">${f?'★':'☆'}</button>
+    <input value="${esc(s)}" onchange="renameSite(${i},this.value)"><button class="danger" onclick="delSite(${i})" aria-label="${tr('del')}">✕</button></div>`; }).join('');
+  document.getElementById('cRates').innerHTML = C_GROUPS.map(g=>`<h3 style="margin:12px 0 4px;font-size:14px;color:var(--pri2)">${gName(g)}</h3><table><tr><th>${tr('thName')}</th><th>${tr('thPerStudent')}</th><th>${tr('lDays')}</th><th></th></tr>` +
+    db.courseRates.map((r,i)=>r.group!==g?'':`<tr>
+      <td><input value="${esc(r.code)}" style="border-left:5px solid ${r.color}" onchange="renameC(${i},this.value)"></td>
+      <td><input type="number" inputmode="numeric" value="${r.price}" onchange="setC(${i},'price',+this.value)"></td>
+      <td><input type="number" inputmode="numeric" min="1" value="${r.days??''}" placeholder="${tr('free')}" onchange="setC(${i},'days',this.value?+this.value:null)"></td>
+      <td><button class="danger" onclick="delC(${i})" aria-label="Supprimer">✕</button></td>
+    </tr>`).join('') + `</table><button class="ghost" style="margin-top:6px" onclick="addC('${g}')">${tr(g==='Courses'?'addCourseRate':'addSpe')}</button>`).join('');
+  document.getElementById('rates').innerHTML = db.rates.map((r,i)=>`
+    <div class="item">
+      <div class="row"><input value="${esc(r.name)}" onchange="setRate(${i},'name',this.value)"><button class="danger" onclick="delRate(${i})" aria-label="Supprimer">✕</button></div>
+      <div class="cols" style="--n:4">
+        <div><label>${tr('lBase')}</label><input type="number" inputmode="numeric" value="${r.base}" onchange="setRate(${i},'base',+this.value);renderRates()"></div>
+        <div><label>${tr('lExtra')}</label><input type="number" inputmode="numeric" value="${r.extra}" onchange="setRate(${i},'extra',+this.value);renderRates()"></div>
+        <div><label>${tr('lIncl')}</label><input type="number" inputmode="numeric" min="1" value="${r.incl}" onchange="setRate(${i},'incl',+this.value);renderRates()"></div>
+        <div><label>${tr('lBonus')}</label><input type="number" inputmode="numeric" value="${r.bonus||0}" onchange="setRate(${i},'bonus',+this.value);renderRates()"></div>
+      </div>
+      <p class="small" style="margin:6px 0 0">${tr('ex')} ${[1,2,3,4].map(n=>n+' '+tr('plAbbr')+' = '+fmt(diveAmount({act:r.name,divers:n}))).join(' · ')}</p>
+    </div>`).join('');
+}
+function toggleFav(i){ const a=ACT(), s=db.sites[i]; a.favs=a.favs||[]; a.favs = a.favs.includes(s) ? a.favs.filter(x=>x!==s) : [...a.favs,s]; save(); renderRates(); }
+function renameSite(i,v){ v=v.trim(); const a=ACT(), old=db.sites[i]; if(!v||db.sites.includes(v)) return renderRates(); db.sites[i]=v; if(a.favs) a.favs=a.favs.map(x=>x===old?v:x); save(); renderRates(); }
+function delSite(i){ const a=ACT(), s=db.sites[i]; db.sites.splice(i,1); if(a.favs) a.favs=a.favs.filter(x=>x!==s); save(); renderRates(); }
+function addSite(){ const e=document.getElementById('newSite'), v=e.value.trim(); if(v && !db.sites.includes(v)){ db.sites.push(v); save(); } e.value=''; renderRates(); }
+function setC(i,f,v){ db.courseRates[i][f]=v; save(); }
+function renameC(i,v){
+  v=v.trim(); if(!v) return renderRates();
+  const old=db.courseRates[i].code; db.courseRates[i].code=v;
+  db.courses.filter(isA).forEach(c=>{ if(c.code===old) c.code=v; }); save();
+}
+function addC(g){
+  db.courseRates.push({group:g, code:tr(g==='Courses'?'newCourse':'newSpe'), price:0, days:1, color:PALETTE[db.courseRates.length%PALETTE.length]});
+  save(); renderRates();
+}
+async function delC(i){
+  const r=db.courseRates[i], used=db.courses.filter(c=>isA(c)&&c.code===r.code).length;
+  if(used){ say(tr('usedIn',r.code,used)); return; }
+  if(await ask(tr('askDel',r.code))){ db.courseRates.splice(i,1); save(); renderRates(); }
+}
+function setRate(i,f,v){
+  const old = db.rates[i].name; db.rates[i][f]=v;
+  if(f==='name') for(const k in db.days) db.days[k].filter(isA).forEach(d=>{ if(d.act===old) d.act=v; });
+  save();
+}
+function addRate(){ db.rates.push({group:'Fun dive',name:tr('newAct'),base:500,extra:100,incl:2,bonus:0}); save(); renderRates(); }
+async function delRate(i){ if(await ask(tr('askDel',db.rates[i].name))){ db.rates.splice(i,1); save(); renderRates(); } }
+
+// ---------- SAUVEGARDE ----------
+// ---------- EXPORT TABLEUR (centre actif) ----------
+function sheetRows(scope){
+  const y = cur.getFullYear(), pre = scope==='year' ? String(y) : keyOf(y,cur.getMonth(),1).slice(0,7), tk = todayK(), a = ACT(), rows = [];
+  const yn = b => tr(b?'yes':'no');
+  db.courses.filter(isA).forEach(c=>{ const e=courseEnd(c); if(!e.startsWith(pre)) return; const r=cRateOf(c.code,c.ce);
+    rows.push([e, c.start, a.name, gName(r?.group||'Courses'), c.code, '', c.students, c.days||1, courseAmount(c), a.cur, yn(c.paid), yn(e<=tk), c.note||'']); });
+  Object.keys(db.days).filter(k=>k.startsWith(pre)).forEach(k=>db.days[k].filter(isA).forEach(d=>{ const r=rateOf(d.act,d.ce);
+    rows.push([k, k, a.name, gName(r?.group||'Fun dive'), d.act, d.site||'', d.divers, 1, diveAmount(d), a.cur, yn(d.paid), yn(k<=tk), '']); }));
+  rows.sort((p,q)=>p[0].localeCompare(q[0]));
+  return [tr('csvHead').split('|'), ...rows];
+}
+function exportCSV(scope){
+  const rows = sheetRows(scope);
+  if(rows.length<2) return say(tr('nothingMonth'));
+  const csv = '\ufeff' + rows.map(r=>r.map(v=>{ v=String(v); return /[",\n;]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(',')).join('\r\n');
+  const name = 'dive-log-pro-' + ACT().name.replace(/[^A-Za-z0-9]+/g,'-').toLowerCase() + '-' + (scope==='year' ? cur.getFullYear() : keyOf(cur.getFullYear(),cur.getMonth(),1).slice(0,7)) + '.csv';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+async function copySheet(){
+  const rows = sheetRows('month');
+  if(rows.length<2) return say(tr('nothingMonth'));
+  const tsv = rows.map(r=>r.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  try{ await navigator.clipboard.writeText(tsv); say(tr('sheetCopied')); }
+  catch(e){ document.getElementById('recapBox').value = tsv; document.getElementById('recapWrap').classList.remove('hidden'); }
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mes-plongees-'+todayK()+'.json';
+  a.click();
+}
+function importData(inp){
+  const f = inp.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = async () => { try{
+      const d = JSON.parse(rd.result); if(!d.days) throw 0;
+      if(await ask(tr('askReplace'))){
+        localStorage.setItem(KEY, JSON.stringify(d)); db = load(); save(); refresh(); say(tr('imported'));
+      }
+    }catch(e){ say(tr('badFile')); } };
+  rd.readAsText(f); inp.value='';
+}
+
+// glisser à gauche / à droite pour changer de mois (Planning et Compta)
+{ let sx=null, sy=0;
+  const m = document.querySelector('main');
+  m.addEventListener('touchstart', e=>{ if(view==='plan'||view==='compta'){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; } }, {passive:true});
+  m.addEventListener('touchend', e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) moveMonth(dx<0?1:-1); }, {passive:true});
+}
+LANG = db.lang || ({fr:'fr',de:'de'})[(navigator.language||'').slice(0,2).toLowerCase()] || 'en';
+applyLang();
+showHome();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
