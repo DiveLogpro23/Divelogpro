@@ -471,6 +471,15 @@ const toDate = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,
 const keyD = dt => keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
 const addDays = (k,n) => { const d=toDate(k); d.setDate(d.getDate()+n); return keyD(d); };
 const todayK = () => keyD(new Date());
+// Une journée (plongées, fin de cours) n'est comptée « faite » qu'à partir de 17 h (heure du téléphone).
+const DONE_H = 17;
+const doneK = () => { const d=new Date(); if(d.getHours()<DONE_H) d.setDate(d.getDate()-1); return keyD(d); };
+// Night dives / NTD : comptés faits seulement à partir de 20 h
+const NIGHT_H = 20;
+const isNightAct = name => /night/i.test(name||'') && !/training/i.test(name||'');
+const doneAt = (k,h) => { const t=todayK(); return k<t || (k===t && new Date().getHours()>=h); };
+const dOk = (k,d) => doneAt(k, isNightAct(d.act) ? NIGHT_H : DONE_H);
+const cOk = c => doneAt(courseEnd(c), c.code==='NTD' ? NIGHT_H : DONE_H);
 const dLabel = (k,o={day:'numeric',month:'short'}) => toDate(k).toLocaleDateString(LOC(),o);
 
 // ---------- LANGUES ----------
@@ -986,7 +995,7 @@ function renderPlan(){
   const mt = trMissing(tk), bn = document.getElementById('trBanner');
   bn.classList.toggle('hidden', !mt.length);
   bn.innerHTML = mt.length ? `<div style="cursor:pointer" onclick="openDay('${tk}')">⚠️ <b>Training Records ${tr('trNotOk')}</b> : ${trList(mt)}</div>` : '';
-  const up = db.courses.filter(c=>courseEnd(c)>=tk).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,8);
+  const up = db.courses.filter(c=>!cOk(c)).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,8);
   document.getElementById('upcoming').innerHTML = up.length ? up.map(c=>`
     <div class="item row" onclick="openDay('${c.start}')" style="cursor:pointer">
       <span><span class="chip" style="background:${cRateOf(c.code,c.ce)?.color||'#555'}">${esc(c.code)}</span>
@@ -1090,8 +1099,8 @@ function setLast(id,row){
 }
 // Certification mise à jour quand un cours se termine (seulement vers le haut)
 function autoCerts(){
-  const tk = todayK(); let ch = false;
-  db.courses.forEach(c=>{ if(c.certDone || courseEnd(c)>tk) return;
+  const tk = doneK(); let ch = false;
+  db.courses.forEach(c=>{ if(c.certDone || !cOk(c)) return;
     const cert = cRateOf(c.code,c.ce)?.cert;
     if(cert) (c.people||[]).forEach(id=>{ const s=stuById(id); if(s && CERTS.indexOf(cert)>CERTS.indexOf(s.cert||'')) s.cert=cert; });
     c.certDone = true; ch = true; });
@@ -1195,22 +1204,22 @@ async function delDive(i){
 const GROUP_COLORS = {'Courses':'#0b6fa4','Spécialités':'#d81b60','Fun dive':'#1d8a5b'};
 let cMode = 'earned';
 function monthEntries(y,m,all){        // lignes comptables d'un mois ; all=false : seulement ce qui est terminé
-  const pre = keyOf(y,m,1).slice(0,7), tk = todayK(), rows=[];
-  for(const c of db.courses.filter(isA)){ const e=courseEnd(c); if(e.startsWith(pre) && (all || e<=tk))
-    rows.push({k:e, fut:e>tk, group:cRateOf(c.code,c.ce)?.group||'Courses', course:1,
+  const pre = keyOf(y,m,1).slice(0,7), tk = doneK(), rows=[];
+  for(const c of db.courses.filter(isA)){ const e=courseEnd(c); if(e.startsWith(pre) && (all || cOk(c)))
+    rows.push({k:e, fut:!cOk(c), group:cRateOf(c.code,c.ce)?.group||'Courses', course:1,
       label:`${c.code} · ${nW(c.students,'student','students')}${c.note?' · '+c.note:''}`, amt:courseAmount(c), items:[c]}); }
-  for(const k in db.days) if(k.startsWith(pre) && (all || k<=tk)){
+  for(const k in db.days) if(k.startsWith(pre)){
     const byG = {};
-    db.days[k].filter(isA).forEach(d=>{ const g=rateOf(d.act,d.ce)?.group||'Autres'; byG[g]=byG[g]||{n:0,amt:0,items:[]}; byG[g].n++; byG[g].amt+=diveAmount(d); byG[g].items.push(d); });
-    for(const g in byG) rows.push({k, fut:k>tk, group:g, label:`${gName(g)} · ${nW(byG[g].n,'dive','dives')}`, amt:byG[g].amt, items:byG[g].items});
+    db.days[k].filter(isA).filter(d=>all||dOk(k,d)).forEach(d=>{ const g=(rateOf(d.act,d.ce)?.group||'Autres')+(dOk(k,d)?'':'\u0000'); byG[g]=byG[g]||{n:0,amt:0,items:[],fut:!dOk(k,d)}; byG[g].n++; byG[g].amt+=diveAmount(d); byG[g].items.push(d); });
+    for(const g in byG) rows.push({k, fut:byG[g].fut, group:g.replace('\u0000',''), label:`${gName(g.replace('\u0000',''))} · ${nW(byG[g].n,'dive','dives')}`, amt:byG[g].amt, items:byG[g].items});
   }
   rows.forEach(r=>{ r.paid = r.items.every(x=>x.paid); r.paidAmt = r.items.filter(x=>x.paid).reduce((s,x)=>s+(x.code?courseAmount(x):diveAmount(x)),0); });
   return rows.sort((a,b)=>a.k.localeCompare(b.k));
 }
 function totalDue(){                   // tout ce qui est gagné et pas encore payé, tous mois confondus
-  const tk = todayK(); let s = 0;
-  db.courses.filter(isA).forEach(c=>{ if(courseEnd(c)<=tk && !c.paid) s+=courseAmount(c); });
-  for(const k in db.days) if(k<=tk) db.days[k].filter(isA).forEach(d=>{ if(!d.paid) s+=diveAmount(d); });
+  const tk = doneK(); let s = 0;
+  db.courses.filter(isA).forEach(c=>{ if(cOk(c) && !c.paid) s+=courseAmount(c); });
+  for(const k in db.days) db.days[k].filter(isA).forEach(d=>{ if(dOk(k,d) && !d.paid) s+=diveAmount(d); });
   return s;
 }
 let rowsShown = [];
@@ -1224,22 +1233,23 @@ async function payAll(){
   const amt = todo.reduce((s,r)=>s+r.amt-r.paidAmt,0);
   if(await ask(tr('askPayAll',fmt(amt)))){ todo.forEach(r=>r.items.forEach(x=>x.paid=true)); save(); refresh(); }
 }
-const NO_CERT = ['TS','Refresh','NTD'];   // pas des certifications : exclus des stats « élèves certifiés »
+const NO_CERT = ['TS','Refresh','NTD','Rescue + React Right'];   // pas des certifications : exclus des stats « élèves certifiés »
 let statYr = null;   // année choisie dans le menu de Stats (null = année en cours)
 function renderStats(){
-  const tk = todayK(), cy = tk.slice(0,4);
+  const tk = doneK(), cy = todayK().slice(0,4);
   const allYs = new Set([cy]);
-  for(const k in db.days) if(k<=tk && db.days[k].some(isA)) allYs.add(k.slice(0,4));
-  db.courses.forEach(c=>{ if(isA(c) && courseEnd(c)<=tk) allYs.add(courseEnd(c).slice(0,4)); });
+  for(const k in db.days) if(db.days[k].some(d=>isA(d)&&dOk(k,d))) allYs.add(k.slice(0,4));
+  db.courses.forEach(c=>{ if(isA(c) && cOk(c)) allYs.add(courseEnd(c).slice(0,4)); });
   const yrs = [...allYs].sort().reverse();
   if(!statYr || !yrs.includes(statYr)) statYr = cy;
   const yr = statYr;
   document.getElementById('sYearSel').innerHTML = yrs.map(Y=>`<option ${Y===yr?'selected':''}>${Y}</option>`).join('');
-  const done = db.courses.filter(c=>isA(c)&&courseEnd(c)<=tk);
+  const done = db.courses.filter(c=>isA(c)&&cOk(c));
   document.getElementById('sCenter').textContent = db.centers.length>1 ? ACT().name : '';
   // colonnes : année choisie + Total
   const ys = [yr];
-  const row = r => { const cs=done.filter(c=>c.code===r.code); return {r, v:ys.map(Y=>cs.filter(c=>courseEnd(c).startsWith(Y)).reduce((s,c)=>s+c.students,0)), a:cs.reduce((s,c)=>s+c.students,0)}; };
+  const PACK = {'Rescue + React Right':['Rescue','React Right']};   // un pack compte dans chacune de ses certifs
+  const row = r => { const cs=done.filter(c=>c.code===r.code || (PACK[c.code]||[]).includes(r.code)); return {r, v:ys.map(Y=>cs.filter(c=>courseEnd(c).startsWith(Y)).reduce((s,c)=>s+c.students,0)), a:cs.reduce((s,c)=>s+c.students,0)}; };
   const nc = ys.length+1, cell = n => `<td class="r"><b>${n||'–'}</b></td>`, gt={};
   let html = `<tr><th></th>${ys.map(Y=>`<th class="r">${Y}</th>`).join('')}</tr>`;
   C_GROUPS.forEach(g=>{
@@ -1255,7 +1265,7 @@ function renderStats(){
     gt[spe?'s':'c'] = ta;
   });
   document.getElementById('sCert').innerHTML = html;
-  let fd=0; for(const k in db.days) if(k<=tk && k.startsWith(yr)) fd+=db.days[k].filter(isA).length;
+  let fd=0; for(const k in db.days) if(k.startsWith(yr)) fd+=db.days[k].filter(d=>isA(d)&&dOk(k,d)).length;
   document.getElementById('sFun').textContent = fmt(fd);
   document.getElementById('sFunLbl').textContent = tr('fdIn',yr);
   document.getElementById('sCrsAll').textContent = fmt(gt.c||0);
@@ -1270,8 +1280,8 @@ function renderCompta(){
   document.getElementById('payCard').classList.toggle('hidden', fc);
   const total = rows.reduce((s,r)=>s+r.amt,0), done = rows.filter(r=>!r.fut).reduce((s,r)=>s+r.amt,0);
   const paid = rows.reduce((s,r)=>s+r.paidAmt,0);
-  const pre = keyOf(y,m,1).slice(0,7), tk = todayK();
-  const nDiv = Object.keys(db.days).filter(k=>k.startsWith(pre) && (fc || k<=tk)).reduce((s,k)=>s+db.days[k].filter(isA).length,0);
+  const pre = keyOf(y,m,1).slice(0,7), tk = doneK();
+  const nDiv = Object.keys(db.days).filter(k=>k.startsWith(pre)).reduce((s,k)=>s+db.days[k].filter(d=>isA(d)&&(fc||dOk(k,d))).length,0);
   const nCrs = rows.filter(r=>r.course).length;
   document.getElementById('cLabel').textContent = fc ? tr('lblFc') : tr('lblEarned');
   document.getElementById('cTotal').textContent = fmt(total)+' '+CUR();
@@ -1303,7 +1313,7 @@ function renderCompta(){
       <td class="r">${r.fut?'':`<button class="paid ${r.paid?'on':(r.paidAmt?'part':'')}" onclick="togglePaid(${i})" aria-label="Payé">${r.paid?'✓':(r.paidAmt?'½':'')}</button>`}</td></tr>`).join('')
     : `<tr><td class="small">${tr('nothingMonth')}</td></tr>`;
   // historique de tous les mois
-  const months = new Set([...Object.keys(db.days).filter(k=>k<=tk&&db.days[k].some(isA)).map(k=>k.slice(0,7)), ...db.courses.filter(isA).map(courseEnd).filter(e=>e<=tk).map(e=>e.slice(0,7))]);
+  const months = new Set([...Object.keys(db.days).filter(k=>db.days[k].some(d=>isA(d)&&dOk(k,d))).map(k=>k.slice(0,7)), ...db.courses.filter(c=>isA(c)&&cOk(c)).map(courseEnd).map(e=>e.slice(0,7))]);
   const hist = [...months].sort().reverse().map(mk=>{ const [yy,mm]=mk.split('-').map(Number); const rs=monthEntries(yy,mm-1); return {yy,mm,t:rs.reduce((s,r)=>s+r.amt,0),due:rs.reduce((s,r)=>s+r.amt-r.paidAmt,0)}; });
   const all = hist.reduce((s,h)=>s+h.t,0);
   document.getElementById('cHist').innerHTML = hist.length ?
@@ -1315,13 +1325,13 @@ function renderCompta(){
 
 // ---------- RÉCAP À COPIER ----------
 function recapText(){
-  const {y,m} = monthInfo(), tk = todayK(), pre = keyOf(y,m,1).slice(0,7);
+  const {y,m} = monthInfo(), tk = doneK(), pre = keyOf(y,m,1).slice(0,7);
   let month = cur.toLocaleDateString(LOC(),{month:'long',year:'numeric'}); month = month[0].toUpperCase()+month.slice(1);
   const d2 = k => k.slice(8)+'/'+k.slice(5,7);
   const lines = [];
-  db.courses.filter(isA).forEach(c=>{ const e=courseEnd(c); if(e.startsWith(pre) && e<=tk)
+  db.courses.filter(isA).forEach(c=>{ const e=courseEnd(c); if(e.startsWith(pre) && cOk(c))
     lines.push({k:e, t:`${d2(c.start)}${c.start!==e?'→'+d2(e):''} ${c.code} · ${nW(c.students,'student','students')}${c.note?' ('+c.note+')':''} : ${fmt(courseAmount(c))}${c.paid?' ✓':''}`}); });
-  Object.keys(db.days).filter(k=>k.startsWith(pre) && k<=tk).forEach(k=>db.days[k].filter(isA).forEach(d=>
+  Object.keys(db.days).filter(k=>k.startsWith(pre)).forEach(k=>db.days[k].filter(d=>isA(d)&&dOk(k,d)).forEach(d=>
     lines.push({k, t:`${d2(k)} ${d.act}${d.site?' · '+d.site:''} · ${nW(d.divers,'diver','divers')} : ${fmt(diveAmount(d))}${d.paid?' ✓':''}`})));
   lines.sort((a,b)=>a.k.localeCompare(b.k));
   const rows = monthEntries(y,m), total = rows.reduce((s,r)=>s+r.amt,0), paid = rows.reduce((s,r)=>s+r.paidAmt,0);
@@ -1601,12 +1611,12 @@ async function delRate(i){ if(await ask(tr('askDel',db.rates[i].name))){ db.rate
 // ---------- SAUVEGARDE ----------
 // ---------- EXPORT TABLEUR (centre actif) ----------
 function sheetRows(scope){
-  const y = cur.getFullYear(), pre = scope==='year' ? String(y) : keyOf(y,cur.getMonth(),1).slice(0,7), tk = todayK(), a = ACT(), rows = [];
+  const y = cur.getFullYear(), pre = scope==='year' ? String(y) : keyOf(y,cur.getMonth(),1).slice(0,7), tk = doneK(), a = ACT(), rows = [];
   const yn = b => tr(b?'yes':'no');
   db.courses.filter(isA).forEach(c=>{ const e=courseEnd(c); if(!e.startsWith(pre)) return; const r=cRateOf(c.code,c.ce);
-    rows.push([e, c.start, a.name, gName(r?.group||'Courses'), c.code, '', c.students, c.days||1, courseAmount(c), a.cur, yn(c.paid), yn(e<=tk), c.note||'']); });
+    rows.push([e, c.start, a.name, gName(r?.group||'Courses'), c.code, '', c.students, c.days||1, courseAmount(c), a.cur, yn(c.paid), yn(cOk(c)), c.note||'']); });
   Object.keys(db.days).filter(k=>k.startsWith(pre)).forEach(k=>db.days[k].filter(isA).forEach(d=>{ const r=rateOf(d.act,d.ce);
-    rows.push([k, k, a.name, gName(r?.group||'Fun dive'), d.act, d.site||'', d.divers, 1, diveAmount(d), a.cur, yn(d.paid), yn(k<=tk), '']); }));
+    rows.push([k, k, a.name, gName(r?.group||'Fun dive'), d.act, d.site||'', d.divers, 1, diveAmount(d), a.cur, yn(d.paid), yn(dOk(k,d)), '']); }));
   rows.sort((p,q)=>p[0].localeCompare(q[0]));
   return [tr('csvHead').split('|'), ...rows];
 }
