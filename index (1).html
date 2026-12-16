@@ -26,6 +26,7 @@
   .trbox input{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #6b7c8a;border-radius:6px;background:#fff;display:grid;place-content:center;cursor:pointer;color-scheme:light}
   .trbox input::before{content:'';font:900 18px/1 system-ui,sans-serif;color:#000}
   .trbox input:checked::before{content:'✕'}
+  .trbox.ok input:checked::before{content:'✓';color:#1d8a5b}
   .pers.trko{border-color:#f0a0a0;background:#fff7f7}
   .fdcount{background:#eef6fb;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
   .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;flex:none}
@@ -111,6 +112,7 @@
   .app{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;color:#fff;font-size:15px;font-weight:700}
   .app .ic{width:128px;height:128px;border-radius:32px;display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
   .app .ic svg{width:92px;height:92px}
+  .app5{grid-column:1 / -1}
   .app:active .ic,.setbtn:active .ic{transform:scale(.94)}
   .app span,.setbtn span{text-shadow:0 1px 4px rgba(0,0,0,.5)}
   .setbtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:700}
@@ -144,6 +146,7 @@
 <path d="M10 21.5 C10 19.5 11.3 18 13.3 18 H20.5 C22.3 18 23.3 19.3 23.3 21 V25 C23.3 27 22 28.5 20 28.5 H13.5 C11.5 28.5 10 27 10 25Z M24.7 21 C24.7 19.3 25.7 18 27.5 18 H34.7 C36.7 18 38 19.5 38 21.5 V25 C38 27 36.5 28.5 34.5 28.5 H28 C26 28.5 24.7 27 24.7 25Z" fill="#b3ecf5" stroke="rgba(0,0,0,.2)" stroke-width=".7"/>
 <path d="M12 20 L15 20" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M27 20 L30 20" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g><g transform="translate(9.5 -1.5) scale(.5)"><path d="M3 18 L24 8 L45 18 L24 28Z" fill="#263544" stroke="rgba(0,0,0,.2)" stroke-width=".7"/><path d="M11 22 V31 Q24 38 37 31 V22 L24 28Z" fill="#33475a" stroke="rgba(0,0,0,.2)" stroke-width=".7"/>
 <path d="M24 18 L41 20.5 V33" fill="none" stroke="#f5c518" stroke-width="1.5"/><path d="M39 33 h4 l-.8 6 h-2.4Z" fill="#f5c518"/><circle cx="24" cy="18" r="1.6" fill="#f5c518"/></g></svg></div><span data-th="tabStudents"></span></button>
+    <button class="app app5" onclick="tab('prices')"><div class="ic"><svg viewBox="0 0 48 48"><path d="M6 8 Q6 6 8 6 H22 L42 26 Q43.5 27.5 42 29 L29 42 Q27.5 43.5 26 42 L6 22Z" fill="#ffd54f" stroke="#c99700" stroke-width="1.2" stroke-linejoin="round"/><circle cx="13.5" cy="13.5" r="3" fill="#0b3d5c"/><path d="M13.5 13.5 Q9 5 4 7" fill="none" stroke="#eceff1" stroke-width="1.4" stroke-linecap="round"/><text x="27" y="31.5" font-size="13" font-weight="900" text-anchor="middle" fill="#8a6400" font-family="Arial" transform="rotate(45 27 27)">₱</text></svg></div><span data-th="tabPrices"></span></button>
   </div>
   <button class="setbtn" onclick="tab('set')" aria-label="Settings"><div class="ic"><svg viewBox="0 0 48 48"><polygon points="24.00,9.00 27.71,5.37 31.27,6.45 32.33,11.53 34.61,13.39 39.80,13.44 41.55,16.73 38.71,21.07 39.00,24.00 42.63,27.71 41.55,31.27 36.47,32.33 34.61,34.61 34.56,39.80 31.27,41.55 26.93,38.71 24.00,39.00 20.29,42.63 16.73,41.55 15.67,36.47 13.39,34.61 8.20,34.56 6.45,31.27 9.29,26.93 9.00,24.00 5.37,20.29 6.45,16.73 11.53,15.67 13.39,13.39 13.44,8.20 16.73,6.45 21.07,9.29" fill="#cfd8dc" stroke="#78909c" stroke-width="1" stroke-linejoin="round"/><circle cx="24" cy="24" r="9" fill="#eceff1" stroke="#78909c" stroke-width="1"/><circle cx="24" cy="24" r="4.5" fill="#78909c"/></svg></div><span data-th="tabSet"></span></button>
 </section>
@@ -251,6 +254,32 @@
   </div>
   <div id="stuList"></div>
 </section>
+<!-- ============ PRIX CLIENTS ============ -->
+<style>
+  .pl-head{text-align:center}
+  .pl-head h2{font-size:20px;margin:0}
+  .pl-sec{font-size:16px;margin:4px 0 6px;display:flex;align-items:center;gap:6px}
+  .pl-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .pl-row:last-child{border-bottom:0}
+  .pl-bar{width:5px;align-self:stretch;border-radius:3px;flex:none}
+  .pl-main{flex:1}
+  .pl-name{font-weight:700;font-size:17px;line-height:1.25}
+  .pl-sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .pl-price{font-weight:800;font-size:18px;color:var(--pri2);white-space:nowrap}
+  .pl-price.na{color:#b0bec5;font-weight:600;font-size:14px}
+  .pl-edit{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-top:6px}
+  .pl-edit label{margin:0 0 2px}
+  .pl-note{font-size:13px;color:var(--muted);text-align:center;line-height:1.45}
+  .pl-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .pl-btns button{flex:1}
+</style>
+<section id="v-prices" class="hidden">
+  <div class="card pl-head"><h2 id="plCenter"></h2><div class="small" id="plCur"></div></div>
+  <div class="card pl-btns"><button onclick="copyPrices()" data-t="plCopy">📋 Copier pour WhatsApp</button><button class="ghost" id="plEditBtn" onclick="togglePEdit()"></button></div>
+  <div id="plCopyWrap" class="card hidden"><p class="small" data-t="selectCopy">Sélectionne et copie le texte :</p><textarea id="plCopyBox" rows="10" readonly></textarea></div>
+  <div id="plBody"></div>
+</section>
+
 <!-- ============ TARIFS ============ -->
 <section id="v-set" class="hidden">
   <div class="card row">
@@ -271,7 +300,7 @@
   </div>
   <div class="card">
     <h2>Fun dive</h2>
-    <p class="small" style="margin-top:0" data-t="funHelp">Prix = base + supplément par plongeur au-delà des inclus + bonus par plongeur (ex. Night Dive : +100 par plongeur).</p>
+    <p class="small" style="margin-top:0" data-t="funHelp"></p>
     <div id="rates"></div>
     <button class="ghost" onclick="addRate()" data-t="addAct">+ Ajouter une activité</button>
   </div>
@@ -308,6 +337,7 @@
   <button id="t-compta" onclick="tab('compta')" data-t="tabCompta">💰 Revenus</button>
   <button id="t-stats" onclick="tab('stats')" data-t="tabStats">📊 Stats</button>
   <button id="t-students" onclick="tab('students')" data-t="tabStudents">🎓 Élèves</button>
+  <button id="t-prices" onclick="tab('prices')" data-t="tabPrices">🏷️ Tarifs</button>
   <button id="t-set" onclick="tab('set')" data-t="tabSet">⚙️ Tarifs</button>
 </nav>
 
@@ -316,9 +346,12 @@
   <div class="sheet">
     <div id="dWarn" class="trwarn hidden"></div>
     <div class="row"><b id="dTitle" style="text-transform:capitalize"></b><button class="ghost" onclick="closeDay()" data-t="close">Fermer</button></div>
-    <h3 data-t="hCourses">🎓 Cours & spécialités</h3>
+    <h3 data-t="hCoursesOnly">🎓 Cours</h3>
     <div id="dCourses"></div>
-    <button class="ghost" onclick="addCourse()" data-t="addCourse">+ Ajouter un cours ou une spécialité</button>
+    <button class="ghost" onclick="addCourse('Courses')" data-t="addCourseOnly">+ Ajouter un cours</button>
+    <h3 data-t="hSpe">⭐ Spécialités</h3>
+    <div id="dSpe"></div>
+    <button class="ghost" onclick="addCourse('Spécialités')" data-t="addSpeOnly">+ Ajouter une spécialité</button>
     <h3 data-t="hDives">🤿 Fun Dives</h3>
     <div class="fdcount row">
       <span data-t="howMany">Nombre de Fun dives</span>
@@ -350,9 +383,9 @@ const dLabel = (k,o={day:'numeric',month:'short'}) => toDate(k).toLocaleDateStri
 
 // ---------- LANGUES ----------
 const I18N = {
- fr:{tabHome:"🏠 Accueil",tapDay:"Touche un jour pour ajouter un cours ou des plongées.",upcoming:"Cours à venir",earned:"Gagné",forecast:"Prévisionnel",payAll:"✓ Tout marquer payé",copyRecap:"📋 Copier le récap",selectCopy:"Sélectionne et copie le texte :",byWeek:"Par semaine",detail:"Détail du mois",tickPaid:"Coche « Payé » quand ton patron t'a versé la somme.",history:"Historique (gagné)",coursesSpe:"Cours & spécialités",coursesHelp:"Commission fixe par élève pour toute la formation : la durée n'influe jamais sur le montant. Jours vide = durée libre, demandée quand tu ajoutes le cours (ex. DM).",funHelp:"Prix = base + supplément par plongeur au-delà des inclus + bonus par plongeur (ex. Night Dive : +100 par plongeur).",addAct:"+ Ajouter une activité",sitesHelp:"Touche ☆ pour mettre un site en favori : les favoris sont proposés en premier quand tu notes une plongée.",backup:"Sauvegarde",backupHelp:"Tes données restent sur ce téléphone. Exporte régulièrement un fichier de sauvegarde.",export:"Exporter",import:"Importer",tabPlan:"📅 Planning",tabCompta:"💰 Revenus",tabSet:"⚙️ Réglages",close:"Fermer",hCourses:"🎓 Cours & spécialités",addCourse:"+ Ajouter un cours ou une spécialité",hDives:"🤿 Fun Dives",addDive:"+ Rajouter un Fun dive",howMany:"Nombre de Fun dives",names:"Noms des plongeurs",hNotes:"📝 Notes",notePh:"Une note pour ce jour…",dayTotal:"Total ce jour",cancel:"Annuler",dow:"LMMJVSD",student:"élève",students:"élèves",dive:"plongée",dives:"plongées",diver:"plongeur",divers:"plongeurs",noUpcoming:"Aucun cours prévu.",dayN:"jour {0}/{1}",fromTo:"Du {0} au {1}",commOn:" · commission comptée le {0}",lCourse:"Cours",lStudents:"Élèves",lDays:"Jours",approx:" (approx.)",lNote:"Note",delCourse:"Supprimer le cours",noCourseDay:"Aucun cours ni spécialité ce jour.",diveN:"Fun dive {0}",lAct:"Activité",lDivers:"Plongeurs",del:"Supprimer",noDiveDay:"Aucun Fun dive ce jour.",sitePh:"ex. Pescador Island",askDays:"Durée approximative du {0} en jours ? (n'influe pas sur la commission)",askDelCourse:"Supprimer ce cours {0} (tous ses jours) ?",askDelDive:"Supprimer cette plongée ?",allPaid:"Tout est déjà marqué payé ce mois-ci.",askPayAll:"Marquer tout le gagné du mois comme payé ({0} {c}) ?",lblFc:"Prévu sur le mois",lblEarned:"Gagné ce mois (cours terminés et plongées faites)",crsSpe:"cours/spé",fcSub:" · déjà gagné {0} · à venir {1} {c}",paidMonth:"Payé ce mois",dueMonth:"Reste dû ce mois",dueTotal:"Reste dû au total (tous les mois) :",thDate:"Date",thWhat:"Quoi",thPaid:"Payé",upTag:" (à venir)",nothingMonth:"Rien ce mois-ci.",thMonth:"Mois",thDue:"Reste dû",noData:"Pas encore de données.",recapNothing:"Rien de gagné ce mois-ci.",recapAt:"au",recapPaid:"Payé : {0} {c} · Reste dû : {1} {c}",copied:"Récap copié ✅ Colle-le dans WhatsApp ou un mail.",thName:"Nom",thPerStudent:"{c} / élève",free:"libre",addCourseRate:"+ Ajouter un cours",addSpe:"+ Ajouter une spécialité",newCourse:"Nouveau cours",newSpe:"Nouvelle spé",lBase:"Base",lExtra:"Supplément",lIncl:"Inclus",lBonus:"Bonus",ex:"Ex. :",plAbbr:"pl.",usedIn:"{0} est utilisé dans {1} cours du planning : supprime-les d'abord.",askDel:"Supprimer {0} ?",newAct:"Nouvelle activité",askReplace:"Remplacer toutes les données actuelles par ce fichier ?",imported:"Import réussi ✅",badFile:"Fichier invalide.",saveFail:"Sauvegarde impossible sur cet appareil.",language:"Langue",gCourses:"Courses",gSpe:"Spécialités",tabStats:"📊 Stats",centers:"Dive centers",centersHelp:"Chaque dive center a sa devise, ses tarifs et ses dive sites. Ce que tu ajoutes va dans le centre actif.",addCenter:"+ Ajouter un dive center",activeC:"Actif",useC:"Utiliser ce centre",ratesFor:"Tarifs et sites de {0}",newCenter:"Nouveau dive center",centerUsed:"{0} contient des plongées ou des cours : supprime-les d'abord.",pickC:"Dive center actif",tabStudents:"🎓 Élèves",lastDive:"Dernière plongée il y a",trNotOk:"pas OK",startsOn:"commence le {0}",today:"Aujourd'hui",stuHist:"Historique avec moi",newStu:"Nouvel élève",phonePh:"+63 912 345 6789 (avec indicatif)",waBtn:"💬 WhatsApp",delStu:"Supprimer l'élève",stuPh:"+ Ajouter un élève (nom)",stuPhD:"+ Ajouter un plongeur (nom)",u_d:"jours",u_w:"semaines",u_m:"mois",u_y:"ans",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 CSV du mois",csvYear:"📄 CSV de l'année",copySheet:"📋 Copier pour Sheets",sheetCopied:"Copié ✅ Ouvre un Google Sheet vide, touche la case A1 et colle : chaque info va dans sa colonne.",yes:"Oui",no:"Non",csvHead:"Date|Début|Dive center|Groupe|Activité|Dive site|Plongeurs / élèves|Jours|Montant|Devise|Payé|Terminé|Note",myStudents:"Mes élèves",addStudent:"+ Ajouter",firstName:"Prénom",lastName:"Nom",certNow:"Certification actuelle",searchPh:"Rechercher un élève…",noStudents:"Aucun élève pour l'instant. Touche « + Ajouter ».",noMatch:"Aucun élève trouvé.",totalDives:"Plongées au total",inYear:"Plongées en {0}",certified:"Élèves certifiés",thTotal:"Total"},
- en:{tabHome:"🏠 Home",tapDay:"Tap a day to add a course or dives.",upcoming:"Upcoming courses",earned:"Earned",forecast:"Forecast",payAll:"✓ Mark all paid",copyRecap:"📋 Copy summary",selectCopy:"Select and copy the text:",byWeek:"By week",detail:"Month details",tickPaid:"Tick “Paid” once your boss has paid you.",history:"History (earned)",coursesSpe:"Courses & specialties",coursesHelp:"Fixed commission per student for the whole course: the duration never changes the amount. Empty days = free duration, asked when you add the course (e.g. DM).",funHelp:"Price = base + extra per diver beyond those included + bonus per diver (e.g. Night Dive: +100 per diver).",addAct:"+ Add an activity",sitesHelp:"Tap ☆ to make a site a favourite: favourites are suggested first when you log a dive.",backup:"Backup",backupHelp:"Your data stays on this phone. Export a backup file regularly.",export:"Export",import:"Import",tabPlan:"📅 Schedule",tabCompta:"💰 Earnings",tabSet:"⚙️ Settings",close:"Close",hCourses:"🎓 Courses & specialties",addCourse:"+ Add a course or specialty",hDives:"🤿 Fun Dives",addDive:"+ Add a Fun dive",howMany:"Number of Fun dives",names:"Divers' names",hNotes:"📝 Notes",notePh:"A note for this day…",dayTotal:"Day total",cancel:"Cancel",dow:"MTWTFSS",student:"student",students:"students",dive:"dive",dives:"dives",diver:"diver",divers:"divers",noUpcoming:"No courses planned.",dayN:"day {0}/{1}",fromTo:"From {0} to {1}",commOn:" · commission counted on {0}",lCourse:"Course",lStudents:"Students",lDays:"Days",approx:" (approx.)",lNote:"Note",delCourse:"Delete course",noCourseDay:"No course or specialty this day.",diveN:"Fun dive {0}",lAct:"Activity",lDivers:"Divers",del:"Delete",noDiveDay:"No Fun dives this day.",sitePh:"e.g. Pescador Island",askDays:"Approximate length of the {0} in days? (doesn't change the commission)",askDelCourse:"Delete this {0} course (all its days)?",askDelDive:"Delete this dive?",allPaid:"Everything is already marked paid this month.",askPayAll:"Mark all of this month's earnings as paid ({0} {c})?",lblFc:"Expected this month",lblEarned:"Earned this month (finished courses and dives done)",crsSpe:"courses/spec.",fcSub:" · already earned {0} · upcoming {1} {c}",paidMonth:"Paid this month",dueMonth:"Still owed this month",dueTotal:"Total still owed (all months):",thDate:"Date",thWhat:"What",thPaid:"Paid",upTag:" (upcoming)",nothingMonth:"Nothing this month.",thMonth:"Month",thDue:"Still owed",noData:"No data yet.",recapNothing:"Nothing earned this month.",recapAt:"as of",recapPaid:"Paid: {0} {c} · Still owed: {1} {c}",copied:"Summary copied ✅ Paste it into WhatsApp or an email.",thName:"Name",thPerStudent:"{c} / student",free:"free",addCourseRate:"+ Add a course",addSpe:"+ Add a specialty",newCourse:"New course",newSpe:"New specialty",lBase:"Base",lExtra:"Extra",lIncl:"Included",lBonus:"Bonus",ex:"E.g.:",plAbbr:"div.",usedIn:"{0} is used in {1} scheduled course(s): delete them first.",askDel:"Delete {0}?",newAct:"New activity",askReplace:"Replace all current data with this file?",imported:"Import successful ✅",badFile:"Invalid file.",saveFail:"Can't save on this device.",language:"Language",gCourses:"Courses",gSpe:"Specialties",tabStats:"📊 Stats",centers:"Dive centers",centersHelp:"Each dive center has its own currency, rates and dive sites. What you add goes into the active center.",addCenter:"+ Add a dive center",activeC:"Active",useC:"Use this center",ratesFor:"Rates and sites for {0}",newCenter:"New dive center",centerUsed:"{0} still has dives or courses: delete them first.",pickC:"Active dive center",tabStudents:"🎓 Students",lastDive:"Last dive",trNotOk:"not OK",startsOn:"starts {0}",today:"Today",stuHist:"History with me",newStu:"New student",phonePh:"+63 912 345 6789 (with country code)",waBtn:"💬 WhatsApp",delStu:"Delete student",stuPh:"+ Add a student (name)",stuPhD:"+ Add a diver (name)",u_d:"days ago",u_w:"weeks ago",u_m:"months ago",u_y:"years ago",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 Month CSV",csvYear:"📄 Year CSV",copySheet:"📋 Copy for Sheets",sheetCopied:"Copied ✅ Open an empty Google Sheet, tap cell A1 and paste: each item goes in its own column.",yes:"Yes",no:"No",csvHead:"Date|Start|Dive center|Group|Activity|Dive site|Divers / students|Days|Amount|Currency|Paid|Finished|Note",myStudents:"My students",addStudent:"+ Add",firstName:"First name",lastName:"Last name",certNow:"Current certification",searchPh:"Search a student…",noStudents:"No students yet. Tap “+ Add”.",noMatch:"No student found.",totalDives:"Total dives",inYear:"Dives in {0}",certified:"Students certified",thTotal:"Total"},
- de:{tabHome:"🏠 Start",tapDay:"Tippe auf einen Tag, um einen Kurs oder Tauchgänge hinzuzufügen.",upcoming:"Kommende Kurse",earned:"Verdient",forecast:"Prognose",payAll:"✓ Alles als bezahlt markieren",copyRecap:"📋 Übersicht kopieren",selectCopy:"Text markieren und kopieren:",byWeek:"Pro Woche",detail:"Details des Monats",tickPaid:"Hake „Bezahlt“ an, sobald dein Chef dich bezahlt hat.",history:"Verlauf (verdient)",coursesSpe:"Kurse & Spezialkurse",coursesHelp:"Feste Provision pro Schüler für den ganzen Kurs: Die Dauer ändert den Betrag nie. Tage leer = freie Dauer, wird beim Hinzufügen abgefragt (z. B. DM).",funHelp:"Preis = Basis + Zuschlag pro Taucher über die inklusiven hinaus + Bonus pro Taucher (z. B. Night Dive: +100 pro Taucher).",addAct:"+ Aktivität hinzufügen",sitesHelp:"Tippe auf ☆, um einen Platz zum Favoriten zu machen: Favoriten werden beim Eintragen zuerst vorgeschlagen.",backup:"Sicherung",backupHelp:"Deine Daten bleiben auf diesem Handy. Exportiere regelmäßig eine Sicherungsdatei.",export:"Exportieren",import:"Importieren",tabPlan:"📅 Planung",tabCompta:"💰 Einnahmen",tabSet:"⚙️ Optionen",close:"Schließen",hCourses:"🎓 Kurse & Spezialkurse",addCourse:"+ Kurs oder Spezialkurs hinzufügen",hDives:"🤿 Fun Dives",addDive:"+ Fun Dive hinzufügen",howMany:"Anzahl Fun Dives",names:"Namen der Taucher",hNotes:"📝 Notizen",notePh:"Eine Notiz für diesen Tag…",dayTotal:"Summe des Tages",cancel:"Abbrechen",dow:"MDMDFSS",student:"Schüler",students:"Schüler",dive:"Tauchgang",dives:"Tauchgänge",diver:"Taucher",divers:"Taucher",noUpcoming:"Keine Kurse geplant.",dayN:"Tag {0}/{1}",fromTo:"Vom {0} bis {1}",commOn:" · Provision zählt am {0}",lCourse:"Kurs",lStudents:"Schüler",lDays:"Tage",approx:" (ca.)",lNote:"Notiz",delCourse:"Kurs löschen",noCourseDay:"Kein Kurs oder Spezialkurs an diesem Tag.",diveN:"Fun Dive {0}",lAct:"Aktivität",lDivers:"Taucher",del:"Löschen",noDiveDay:"Keine Fun Dives an diesem Tag.",sitePh:"z. B. Pescador Island",askDays:"Ungefähre Dauer des {0} in Tagen? (ändert die Provision nicht)",askDelCourse:"Diesen {0}-Kurs löschen (alle Tage)?",askDelDive:"Diesen Tauchgang löschen?",allPaid:"Diesen Monat ist schon alles als bezahlt markiert.",askPayAll:"Alle Einnahmen des Monats als bezahlt markieren ({0} {c})?",lblFc:"Erwartet in diesem Monat",lblEarned:"Verdient in diesem Monat (beendete Kurse und gemachte Tauchgänge)",crsSpe:"Kurse/Spez.",fcSub:" · schon verdient {0} · kommend {1} {c}",paidMonth:"Bezahlt diesen Monat",dueMonth:"Noch offen diesen Monat",dueTotal:"Insgesamt noch offen (alle Monate):",thDate:"Datum",thWhat:"Was",thPaid:"Bezahlt",upTag:" (kommend)",nothingMonth:"Nichts in diesem Monat.",thMonth:"Monat",thDue:"Offen",noData:"Noch keine Daten.",recapNothing:"Diesen Monat noch nichts verdient.",recapAt:"Stand",recapPaid:"Bezahlt: {0} {c} · Offen: {1} {c}",copied:"Übersicht kopiert ✅ Füge sie in WhatsApp oder eine E-Mail ein.",thName:"Name",thPerStudent:"{c} / Schüler",free:"frei",addCourseRate:"+ Kurs hinzufügen",addSpe:"+ Spezialkurs hinzufügen",newCourse:"Neuer Kurs",newSpe:"Neuer Spezialkurs",lBase:"Basis",lExtra:"Zuschlag",lIncl:"Inklusive",lBonus:"Bonus",ex:"Bsp.:",plAbbr:"T.",usedIn:"{0} wird in {1} geplanten Kurs(en) verwendet: lösche diese zuerst.",askDel:"{0} löschen?",newAct:"Neue Aktivität",askReplace:"Alle aktuellen Daten durch diese Datei ersetzen?",imported:"Import erfolgreich ✅",badFile:"Ungültige Datei.",saveFail:"Speichern auf diesem Gerät nicht möglich.",language:"Sprache",gCourses:"Kurse",gSpe:"Spezialkurse",tabStats:"📊 Statistik",centers:"Tauchbasen",centersHelp:"Jede Tauchbasis hat ihre eigene Währung, Preise und Tauchplätze. Neue Einträge gehen in die aktive Basis.",addCenter:"+ Tauchbasis hinzufügen",activeC:"Aktiv",useC:"Diese Basis verwenden",ratesFor:"Preise und Plätze von {0}",newCenter:"Neue Tauchbasis",centerUsed:"{0} enthält noch Tauchgänge oder Kurse: lösche diese zuerst.",pickC:"Aktive Tauchbasis",tabStudents:"🎓 Schüler",lastDive:"Letzter Tauchgang vor",trNotOk:"nicht OK",startsOn:"beginnt am {0}",today:"Heute",stuHist:"Verlauf mit mir",newStu:"Neuer Schüler",phonePh:"+63 912 345 6789 (mit Ländervorwahl)",waBtn:"💬 WhatsApp",delStu:"Schüler löschen",stuPh:"+ Schüler hinzufügen (Name)",stuPhD:"+ Taucher hinzufügen (Name)",u_d:"Tagen",u_w:"Wochen",u_m:"Monaten",u_y:"Jahren",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 CSV des Monats",csvYear:"📄 CSV des Jahres",copySheet:"📋 Für Sheets kopieren",sheetCopied:"Kopiert ✅ Öffne ein leeres Google Sheet, tippe auf Zelle A1 und füge ein: jede Angabe landet in ihrer eigenen Spalte.",yes:"Ja",no:"Nein",csvHead:"Datum|Beginn|Tauchbasis|Gruppe|Aktivität|Tauchplatz|Taucher / Schüler|Tage|Betrag|Währung|Bezahlt|Beendet|Notiz",myStudents:"Meine Schüler",addStudent:"+ Hinzufügen",firstName:"Vorname",lastName:"Nachname",certNow:"Aktuelle Zertifizierung",searchPh:"Schüler suchen…",noStudents:"Noch keine Schüler. Tippe auf „+ Hinzufügen“.",noMatch:"Kein Schüler gefunden.",totalDives:"Tauchgänge insgesamt",inYear:"Tauchgänge {0}",certified:"Zertifizierte Schüler",thTotal:"Gesamt"}
+ fr:{tabPrices:"🏷️ Tarifs",plSub:"Prix par personne · {0}",plEdit:"✏️ Modifier",plDone:"✓ Terminé",plCopy:"📋 Copier pour WhatsApp",plCopied:"Tarifs copiés ✅ Colle-les dans WhatsApp.",plTbd:"à définir",plName:"Nom affiché au client",plPriceL:"Prix",plDives:"Plongées",plNoteL:"Précision (optionnel)",plExtras:"Plongées & extras",plSupp:"Supplément (+)",plAddEx:"+ Ajouter une ligne",plNewEx:"Nouvelle ligne",plPkg:"Remises (optionnel)",plIncl:"Ce qui est inclus (optionnel)",dayW:"jour",daysW:"jours",lSpe:"Spécialité",delSpe:"Supprimer la spécialité",hCoursesOnly:"🎓 Cours",hSpe:"⭐ Spécialités",addCourseOnly:"+ Ajouter un cours",addSpeOnly:"+ Ajouter une spécialité",noCourseOnly:"Aucun cours ce jour.",noSpeDay:"Aucune spécialité ce jour.",tabHome:"🏠 Accueil",tapDay:"Touche un jour pour ajouter un cours ou des plongées.",upcoming:"Cours à venir",earned:"Gagné",forecast:"Prévisionnel",payAll:"✓ Tout marquer payé",copyRecap:"📋 Copier le récap",selectCopy:"Sélectionne et copie le texte :",byWeek:"Par semaine",detail:"Détail du mois",tickPaid:"Coche « Payé » quand ton patron t'a versé la somme.",history:"Historique (gagné)",coursesSpe:"Cours & spécialités",coursesHelp:"Commission fixe par élève pour toute la formation : la durée n'influe jamais sur le montant. Jours vide = durée libre, demandée quand tu ajoutes le cours (ex. DM).",funHelp:"Prix = base + supplément par plongeur au-delà des inclus + bonus par plongeur. Ex. Night Dive : 600 pour 1 ou 2 plongeurs, +100 par plongeur en plus, base 650 si « Outside Dauin » est coché.",lOutBase:"Base si « Outside Dauin » coché (vide = pas de case)",addAct:"+ Ajouter une activité",sitesHelp:"Touche ☆ pour mettre un site en favori : les favoris sont proposés en premier quand tu notes une plongée.",backup:"Sauvegarde",backupHelp:"Tes données restent sur ce téléphone. Exporte régulièrement un fichier de sauvegarde.",export:"Exporter",import:"Importer",tabPlan:"📅 Planning",tabCompta:"💰 Revenus",tabSet:"⚙️ Réglages",close:"Fermer",hCourses:"🎓 Cours & spécialités",addCourse:"+ Ajouter un cours ou une spécialité",hDives:"🤿 Fun Dives",addDive:"+ Rajouter un Fun dive",howMany:"Nombre de Fun dives",names:"Noms des plongeurs",hNotes:"📝 Notes",notePh:"Une note pour ce jour…",dayTotal:"Total ce jour",cancel:"Annuler",dow:"LMMJVSD",student:"élève",students:"élèves",dive:"plongée",dives:"plongées",diver:"plongeur",divers:"plongeurs",noUpcoming:"Aucun cours prévu.",dayN:"jour {0}/{1}",fromTo:"Du {0} au {1}",commOn:" · commission comptée le {0}",lCourse:"Cours",lStudents:"Élèves",lDays:"Jours",approx:" (approx.)",lNote:"Note",delCourse:"Supprimer le cours",noCourseDay:"Aucun cours ni spécialité ce jour.",diveN:"Fun dive {0}",lAct:"Activité",lDivers:"Plongeurs",del:"Supprimer",noDiveDay:"Aucun Fun dive ce jour.",sitePh:"ex. Pescador Island",askDays:"Durée approximative du {0} en jours ? (n'influe pas sur la commission)",askDelCourse:"Supprimer ce cours {0} (tous ses jours) ?",askDelDive:"Supprimer cette plongée ?",allPaid:"Tout est déjà marqué payé ce mois-ci.",askPayAll:"Marquer tout le gagné du mois comme payé ({0} {c}) ?",lblFc:"Prévu sur le mois",lblEarned:"Gagné ce mois (cours terminés et plongées faites)",crsSpe:"cours/spé",fcSub:" · déjà gagné {0} · à venir {1} {c}",paidMonth:"Payé ce mois",dueMonth:"Reste dû ce mois",dueTotal:"Reste dû au total (tous les mois) :",thDate:"Date",thWhat:"Quoi",thPaid:"Payé",upTag:" (à venir)",nothingMonth:"Rien ce mois-ci.",thMonth:"Mois",thDue:"Reste dû",noData:"Pas encore de données.",recapNothing:"Rien de gagné ce mois-ci.",recapAt:"au",recapPaid:"Payé : {0} {c} · Reste dû : {1} {c}",copied:"Récap copié ✅ Colle-le dans WhatsApp ou un mail.",thName:"Nom",thPerStudent:"{c} / élève",free:"libre",addCourseRate:"+ Ajouter un cours",addSpe:"+ Ajouter une spécialité",newCourse:"Nouveau cours",newSpe:"Nouvelle spé",lBase:"Base",lExtra:"Supplément",lIncl:"Inclus",lBonus:"Bonus",ex:"Ex. :",plAbbr:"pl.",usedIn:"{0} est utilisé dans {1} cours du planning : supprime-les d'abord.",askDel:"Supprimer {0} ?",newAct:"Nouvelle activité",askReplace:"Remplacer toutes les données actuelles par ce fichier ?",imported:"Import réussi ✅",badFile:"Fichier invalide.",saveFail:"Sauvegarde impossible sur cet appareil.",language:"Langue",gCourses:"Cours",gSpe:"Spécialités",tabStats:"📊 Stats",centers:"Dive centers",centersHelp:"Chaque dive center a sa devise, ses tarifs et ses dive sites. Ce que tu ajoutes va dans le centre actif.",addCenter:"+ Ajouter un dive center",activeC:"Actif",useC:"Utiliser ce centre",ratesFor:"Tarifs et sites de {0}",newCenter:"Nouveau dive center",centerUsed:"{0} contient des plongées ou des cours : supprime-les d'abord.",pickC:"Dive center actif",tabStudents:"🎓 Élèves",lastDive:"Dernière plongée il y a",trNotOk:"pas OK",startsOn:"commence le {0}",today:"Aujourd'hui",stuHist:"Historique avec moi",newStu:"Nouvel élève",phonePh:"+63 912 345 6789 (avec indicatif)",waBtn:"💬 WhatsApp",delStu:"Supprimer l'élève",stuPh:"+ Ajouter un élève (nom)",stuPhD:"+ Ajouter un plongeur (nom)",u_d:"jours",u_w:"semaines",u_m:"mois",u_y:"ans",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 CSV du mois",csvYear:"📄 CSV de l'année",copySheet:"📋 Copier pour Sheets",sheetCopied:"Copié ✅ Ouvre un Google Sheet vide, touche la case A1 et colle : chaque info va dans sa colonne.",yes:"Oui",no:"Non",csvHead:"Date|Début|Dive center|Groupe|Activité|Dive site|Plongeurs / élèves|Jours|Montant|Devise|Payé|Terminé|Note",myStudents:"Mes élèves",addStudent:"+ Ajouter",firstName:"Prénom",lastName:"Nom",certNow:"Certification actuelle",searchPh:"Rechercher un élève…",noStudents:"Aucun élève pour l'instant. Touche « + Ajouter ».",noMatch:"Aucun élève trouvé.",totalDives:"Plongées au total",inYear:"Plongées en {0}",certified:"Élèves certifiés",thTotal:"Total"},
+ en:{tabPrices:"🏷️ Prices",plSub:"Price per person · {0}",plEdit:"✏️ Edit",plDone:"✓ Done",plCopy:"📋 Copy for WhatsApp",plCopied:"Prices copied ✅ Paste them into WhatsApp.",plTbd:"TBD",plName:"Name shown to customers",plPriceL:"Price",plDives:"Dives",plNoteL:"Detail (optional)",plExtras:"Dives & extras",plSupp:"Add-on (+)",plAddEx:"+ Add a line",plNewEx:"New line",plPkg:"Discounts (optional)",plIncl:"What's included (optional)",dayW:"day",daysW:"days",lSpe:"Specialty",delSpe:"Delete specialty",hCoursesOnly:"🎓 Courses",hSpe:"⭐ Specialties",addCourseOnly:"+ Add a course",addSpeOnly:"+ Add a specialty",noCourseOnly:"No course this day.",noSpeDay:"No specialty this day.",tabHome:"🏠 Home",tapDay:"Tap a day to add a course or dives.",upcoming:"Upcoming courses",earned:"Earned",forecast:"Forecast",payAll:"✓ Mark all paid",copyRecap:"📋 Copy summary",selectCopy:"Select and copy the text:",byWeek:"By week",detail:"Month details",tickPaid:"Tick “Paid” once your boss has paid you.",history:"History (earned)",coursesSpe:"Courses & specialties",coursesHelp:"Fixed commission per student for the whole course: the duration never changes the amount. Empty days = free duration, asked when you add the course (e.g. DM).",funHelp:"Price = base + extra per diver beyond those included + bonus per diver. E.g. Night Dive: 600 for 1 or 2 divers, +100 per extra diver, base 650 when “Outside Dauin” is ticked.",lOutBase:"Base when “Outside Dauin” is ticked (empty = no tick box)",addAct:"+ Add an activity",sitesHelp:"Tap ☆ to make a site a favourite: favourites are suggested first when you log a dive.",backup:"Backup",backupHelp:"Your data stays on this phone. Export a backup file regularly.",export:"Export",import:"Import",tabPlan:"📅 Schedule",tabCompta:"💰 Earnings",tabSet:"⚙️ Settings",close:"Close",hCourses:"🎓 Courses & specialties",addCourse:"+ Add a course or specialty",hDives:"🤿 Fun Dives",addDive:"+ Add a Fun dive",howMany:"Number of Fun dives",names:"Divers' names",hNotes:"📝 Notes",notePh:"A note for this day…",dayTotal:"Day total",cancel:"Cancel",dow:"MTWTFSS",student:"student",students:"students",dive:"dive",dives:"dives",diver:"diver",divers:"divers",noUpcoming:"No courses planned.",dayN:"day {0}/{1}",fromTo:"From {0} to {1}",commOn:" · commission counted on {0}",lCourse:"Course",lStudents:"Students",lDays:"Days",approx:" (approx.)",lNote:"Note",delCourse:"Delete course",noCourseDay:"No course or specialty this day.",diveN:"Fun dive {0}",lAct:"Activity",lDivers:"Divers",del:"Delete",noDiveDay:"No Fun dives this day.",sitePh:"e.g. Pescador Island",askDays:"Approximate length of the {0} in days? (doesn't change the commission)",askDelCourse:"Delete this {0} course (all its days)?",askDelDive:"Delete this dive?",allPaid:"Everything is already marked paid this month.",askPayAll:"Mark all of this month's earnings as paid ({0} {c})?",lblFc:"Expected this month",lblEarned:"Earned this month (finished courses and dives done)",crsSpe:"courses/spec.",fcSub:" · already earned {0} · upcoming {1} {c}",paidMonth:"Paid this month",dueMonth:"Still owed this month",dueTotal:"Total still owed (all months):",thDate:"Date",thWhat:"What",thPaid:"Paid",upTag:" (upcoming)",nothingMonth:"Nothing this month.",thMonth:"Month",thDue:"Still owed",noData:"No data yet.",recapNothing:"Nothing earned this month.",recapAt:"as of",recapPaid:"Paid: {0} {c} · Still owed: {1} {c}",copied:"Summary copied ✅ Paste it into WhatsApp or an email.",thName:"Name",thPerStudent:"{c} / student",free:"free",addCourseRate:"+ Add a course",addSpe:"+ Add a specialty",newCourse:"New course",newSpe:"New specialty",lBase:"Base",lExtra:"Extra",lIncl:"Included",lBonus:"Bonus",ex:"E.g.:",plAbbr:"div.",usedIn:"{0} is used in {1} scheduled course(s): delete them first.",askDel:"Delete {0}?",newAct:"New activity",askReplace:"Replace all current data with this file?",imported:"Import successful ✅",badFile:"Invalid file.",saveFail:"Can't save on this device.",language:"Language",gCourses:"Courses",gSpe:"Specialties",tabStats:"📊 Stats",centers:"Dive centers",centersHelp:"Each dive center has its own currency, rates and dive sites. What you add goes into the active center.",addCenter:"+ Add a dive center",activeC:"Active",useC:"Use this center",ratesFor:"Rates and sites for {0}",newCenter:"New dive center",centerUsed:"{0} still has dives or courses: delete them first.",pickC:"Active dive center",tabStudents:"🎓 Students",lastDive:"Last dive",trNotOk:"not OK",startsOn:"starts {0}",today:"Today",stuHist:"History with me",newStu:"New student",phonePh:"+63 912 345 6789 (with country code)",waBtn:"💬 WhatsApp",delStu:"Delete student",stuPh:"+ Add a student (name)",stuPhD:"+ Add a diver (name)",u_d:"days ago",u_w:"weeks ago",u_m:"months ago",u_y:"years ago",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 Month CSV",csvYear:"📄 Year CSV",copySheet:"📋 Copy for Sheets",sheetCopied:"Copied ✅ Open an empty Google Sheet, tap cell A1 and paste: each item goes in its own column.",yes:"Yes",no:"No",csvHead:"Date|Start|Dive center|Group|Activity|Dive site|Divers / students|Days|Amount|Currency|Paid|Finished|Note",myStudents:"My students",addStudent:"+ Add",firstName:"First name",lastName:"Last name",certNow:"Current certification",searchPh:"Search a student…",noStudents:"No students yet. Tap “+ Add”.",noMatch:"No student found.",totalDives:"Total dives",inYear:"Dives in {0}",certified:"Students certified",thTotal:"Total"},
+ de:{tabPrices:"🏷️ Preise",plSub:"Preis pro Person · {0}",plEdit:"✏️ Bearbeiten",plDone:"✓ Fertig",plCopy:"📋 Für WhatsApp kopieren",plCopied:"Preise kopiert ✅ Füge sie in WhatsApp ein.",plTbd:"offen",plName:"Name für Kunden",plPriceL:"Preis",plDives:"Tauchgänge",plNoteL:"Detail (optional)",plExtras:"Tauchgänge & Extras",plSupp:"Zuschlag (+)",plAddEx:"+ Zeile hinzufügen",plNewEx:"Neue Zeile",plPkg:"Rabatte (optional)",plIncl:"Inklusive (optional)",dayW:"Tag",daysW:"Tage",lSpe:"Spezialkurs",delSpe:"Spezialkurs löschen",hCoursesOnly:"🎓 Kurse",hSpe:"⭐ Spezialkurse",addCourseOnly:"+ Kurs hinzufügen",addSpeOnly:"+ Spezialkurs hinzufügen",noCourseOnly:"Kein Kurs an diesem Tag.",noSpeDay:"Kein Spezialkurs an diesem Tag.",tabHome:"🏠 Start",tapDay:"Tippe auf einen Tag, um einen Kurs oder Tauchgänge hinzuzufügen.",upcoming:"Kommende Kurse",earned:"Verdient",forecast:"Prognose",payAll:"✓ Alles als bezahlt markieren",copyRecap:"📋 Übersicht kopieren",selectCopy:"Text markieren und kopieren:",byWeek:"Pro Woche",detail:"Details des Monats",tickPaid:"Hake „Bezahlt“ an, sobald dein Chef dich bezahlt hat.",history:"Verlauf (verdient)",coursesSpe:"Kurse & Spezialkurse",coursesHelp:"Feste Provision pro Schüler für den ganzen Kurs: Die Dauer ändert den Betrag nie. Tage leer = freie Dauer, wird beim Hinzufügen abgefragt (z. B. DM).",funHelp:"Preis = Basis + Zuschlag pro Taucher über die inklusiven hinaus + Bonus pro Taucher. Z. B. Night Dive: 600 für 1 oder 2 Taucher, +100 pro weiteren Taucher, Basis 650 wenn „Outside Dauin“ angehakt ist.",lOutBase:"Basis wenn „Outside Dauin“ angehakt (leer = kein Kästchen)",addAct:"+ Aktivität hinzufügen",sitesHelp:"Tippe auf ☆, um einen Platz zum Favoriten zu machen: Favoriten werden beim Eintragen zuerst vorgeschlagen.",backup:"Sicherung",backupHelp:"Deine Daten bleiben auf diesem Handy. Exportiere regelmäßig eine Sicherungsdatei.",export:"Exportieren",import:"Importieren",tabPlan:"📅 Planung",tabCompta:"💰 Einnahmen",tabSet:"⚙️ Optionen",close:"Schließen",hCourses:"🎓 Kurse & Spezialkurse",addCourse:"+ Kurs oder Spezialkurs hinzufügen",hDives:"🤿 Fun Dives",addDive:"+ Fun Dive hinzufügen",howMany:"Anzahl Fun Dives",names:"Namen der Taucher",hNotes:"📝 Notizen",notePh:"Eine Notiz für diesen Tag…",dayTotal:"Summe des Tages",cancel:"Abbrechen",dow:"MDMDFSS",student:"Schüler",students:"Schüler",dive:"Tauchgang",dives:"Tauchgänge",diver:"Taucher",divers:"Taucher",noUpcoming:"Keine Kurse geplant.",dayN:"Tag {0}/{1}",fromTo:"Vom {0} bis {1}",commOn:" · Provision zählt am {0}",lCourse:"Kurs",lStudents:"Schüler",lDays:"Tage",approx:" (ca.)",lNote:"Notiz",delCourse:"Kurs löschen",noCourseDay:"Kein Kurs oder Spezialkurs an diesem Tag.",diveN:"Fun Dive {0}",lAct:"Aktivität",lDivers:"Taucher",del:"Löschen",noDiveDay:"Keine Fun Dives an diesem Tag.",sitePh:"z. B. Pescador Island",askDays:"Ungefähre Dauer des {0} in Tagen? (ändert die Provision nicht)",askDelCourse:"Diesen {0}-Kurs löschen (alle Tage)?",askDelDive:"Diesen Tauchgang löschen?",allPaid:"Diesen Monat ist schon alles als bezahlt markiert.",askPayAll:"Alle Einnahmen des Monats als bezahlt markieren ({0} {c})?",lblFc:"Erwartet in diesem Monat",lblEarned:"Verdient in diesem Monat (beendete Kurse und gemachte Tauchgänge)",crsSpe:"Kurse/Spez.",fcSub:" · schon verdient {0} · kommend {1} {c}",paidMonth:"Bezahlt diesen Monat",dueMonth:"Noch offen diesen Monat",dueTotal:"Insgesamt noch offen (alle Monate):",thDate:"Datum",thWhat:"Was",thPaid:"Bezahlt",upTag:" (kommend)",nothingMonth:"Nichts in diesem Monat.",thMonth:"Monat",thDue:"Offen",noData:"Noch keine Daten.",recapNothing:"Diesen Monat noch nichts verdient.",recapAt:"Stand",recapPaid:"Bezahlt: {0} {c} · Offen: {1} {c}",copied:"Übersicht kopiert ✅ Füge sie in WhatsApp oder eine E-Mail ein.",thName:"Name",thPerStudent:"{c} / Schüler",free:"frei",addCourseRate:"+ Kurs hinzufügen",addSpe:"+ Spezialkurs hinzufügen",newCourse:"Neuer Kurs",newSpe:"Neuer Spezialkurs",lBase:"Basis",lExtra:"Zuschlag",lIncl:"Inklusive",lBonus:"Bonus",ex:"Bsp.:",plAbbr:"T.",usedIn:"{0} wird in {1} geplanten Kurs(en) verwendet: lösche diese zuerst.",askDel:"{0} löschen?",newAct:"Neue Aktivität",askReplace:"Alle aktuellen Daten durch diese Datei ersetzen?",imported:"Import erfolgreich ✅",badFile:"Ungültige Datei.",saveFail:"Speichern auf diesem Gerät nicht möglich.",language:"Sprache",gCourses:"Kurse",gSpe:"Spezialkurse",tabStats:"📊 Statistik",centers:"Tauchbasen",centersHelp:"Jede Tauchbasis hat ihre eigene Währung, Preise und Tauchplätze. Neue Einträge gehen in die aktive Basis.",addCenter:"+ Tauchbasis hinzufügen",activeC:"Aktiv",useC:"Diese Basis verwenden",ratesFor:"Preise und Plätze von {0}",newCenter:"Neue Tauchbasis",centerUsed:"{0} enthält noch Tauchgänge oder Kurse: lösche diese zuerst.",pickC:"Aktive Tauchbasis",tabStudents:"🎓 Schüler",lastDive:"Letzter Tauchgang vor",trNotOk:"nicht OK",startsOn:"beginnt am {0}",today:"Heute",stuHist:"Verlauf mit mir",newStu:"Neuer Schüler",phonePh:"+63 912 345 6789 (mit Ländervorwahl)",waBtn:"💬 WhatsApp",delStu:"Schüler löschen",stuPh:"+ Schüler hinzufügen (Name)",stuPhD:"+ Taucher hinzufügen (Name)",u_d:"Tagen",u_w:"Wochen",u_m:"Monaten",u_y:"Jahren",exportTitle:"Export Google Sheets / Excel",csvMonth:"📄 CSV des Monats",csvYear:"📄 CSV des Jahres",copySheet:"📋 Für Sheets kopieren",sheetCopied:"Kopiert ✅ Öffne ein leeres Google Sheet, tippe auf Zelle A1 und füge ein: jede Angabe landet in ihrer eigenen Spalte.",yes:"Ja",no:"Nein",csvHead:"Datum|Beginn|Tauchbasis|Gruppe|Aktivität|Tauchplatz|Taucher / Schüler|Tage|Betrag|Währung|Bezahlt|Beendet|Notiz",myStudents:"Meine Schüler",addStudent:"+ Hinzufügen",firstName:"Vorname",lastName:"Nachname",certNow:"Aktuelle Zertifizierung",searchPh:"Schüler suchen…",noStudents:"Noch keine Schüler. Tippe auf „+ Hinzufügen“.",noMatch:"Kein Schüler gefunden.",totalDives:"Tauchgänge insgesamt",inYear:"Tauchgänge {0}",certified:"Zertifizierte Schüler",thTotal:"Gesamt"}
 };
 let LANG = 'fr';
 const tr = (k,...a) => { let s = I18N[LANG][k] ?? I18N.fr[k] ?? k; a.forEach((v,i)=>s=s.replace('{'+i+'}',v)); let c='PHP'; try{ c=CUR(); }catch(e){} return s.replace(/\{c\}/g, c); };
@@ -373,22 +406,29 @@ function setLang(l){ LANG = l; db.lang = l; save(); applyLang(); refresh(); }
 const KEY = 'mesPlongees_v1';
 const DEFAULT_RATES = [   // groupe Fun dive
   {group:'Fun dive', name:'Fun dive',   base:500, extra:100, incl:2, bonus:0},
-  {group:'Fun dive', name:'Night Dive', base:500, extra:100, incl:2, bonus:100},
+  {group:'Fun dive', name:'Night Dive', base:600, extra:100, incl:2, bonus:0, outBase:650},
 ];
 const DEFAULT_COURSES = [   // dans l'ordre voulu
-  {group:'Courses',     code:'TS',          price:1000,  days:1,    color:'#e08a00'},
-  {group:'Courses',     code:'Refresh',     price:1000,  days:1,    color:'#7c4dce'},
-  {group:'Courses',     code:'OWD',         price:6000,  days:3,    color:'#0b6fa4'},
-  {group:'Courses',     code:'AOD',         price:5000,  days:2,    color:'#0e8a62'},
-  {group:'Courses',     code:'Rescue',      price:5000,  days:3,    color:'#c62828'},
-  {group:'Courses',     code:'DM',          price:20000, days:null, color:'#263238'},
-  {group:'Spécialités', code:'Nitrox',      price:2000,  days:1,    color:'#d81b60'},
-  {group:'Spécialités', code:'Deep',        price:4500,  days:2,    color:'#283593'},
-  {group:'Spécialités', code:'React Right', price:2000,  days:1,    color:'#00838f'},
+  {group:'Courses',     code:'OWD',                  price:6000,  days:3,    color:'#0b6fa4'},
+  {group:'Courses',     code:'AOWD',                 price:5000,  days:2,    color:'#0e8a62'},
+  {group:'Courses',     code:'NTD',                  price:1000,  days:1,    color:'#4a148c'},   // Night Training Dive
+  {group:'Courses',     code:'Rescue',               price:5000,  days:3,    color:'#c62828'},
+  {group:'Courses',     code:'React Right',          price:2000,  days:1,    color:'#00838f'},
+  {group:'Courses',     code:'Rescue + React Right', price:7000,  days:3,    color:'#e64a19'},
+  {group:'Courses',     code:'DM',                   price:20000, days:null, color:'#263238'},
+  {group:'Courses',     code:'TS',                   price:1000,  days:1,    color:'#e08a00'},
+  {group:'Courses',     code:'Refresh',              price:1000,  days:1,    color:'#7c4dce'},
+  {group:'Spécialités', code:'Deep',                 price:4500,  days:2,    color:'#283593'},
+  {group:'Spécialités', code:'Nitrox',               price:2000,  days:1,    color:'#d81b60'},
+  {group:'Spécialités', code:'Night & Visibility',   price:0,     days:1,    color:'#311b92'},
+  {group:'Spécialités', code:'Perfect Buoyancy',     price:0,     days:1,    color:'#00897b'},
+  {group:'Spécialités', code:'Computer Diving',      price:0,     days:1,    color:'#546e7a'},
+  {group:'Spécialités', code:'Navigation',           price:0,     days:1,    color:'#7cb342'},
+  {group:'Spécialités', code:'Décompression',        price:0,     days:1,    color:'#6d4c41'},
 ];
 const C_GROUPS = ['Courses','Spécialités'];
 const CERTS = ['OWD','AOWD','Rescue','DM','Instructor'];
-const CERT_OF = {OWD:'OWD', AOD:'AOWD', AOWD:'AOWD', RESCUE:'Rescue', DM:'DM'};
+const CERT_OF = {OWD:'OWD', AOD:'AOWD', AOWD:'AOWD', RESCUE:'Rescue', 'RESCUE + REACT RIGHT':'Rescue', DM:'DM'};
 const DEFAULT_SITES = ['District 1','District 2','House Reef','Malatapay','El Dorado','Kagamas','Apo Island'];
 const CENTER_COLORS = ['#0b6fa4','#e0602a','#2e9d5b','#8e44ad','#c0392b','#16a085'];
 const PALETTE = ['#6d4c41','#ef6c00','#5e35b1','#00897b','#ad1457','#3949ab','#7cb342','#546e7a'];
@@ -419,6 +459,50 @@ function load(){
     (d.courses||[]).forEach(c=>c.ce='c1');
     delete d.rates; delete d.courseRates; delete d.sites; delete d.sitesApo; d.v = 4;
   }
+  if(!d.nd2){   // Night Dive : base 600 (1-2 plongeurs) + 100/plongeur en plus ; 650 si Outside Dauin
+    d.centers.forEach(ce=>(ce.rates||[]).forEach(r=>{ if(r.name==='Night Dive' && Number(r.base)===500 && Number(r.bonus)===100){ r.base=600; r.extra=100; r.incl=2; r.bonus=0; r.outBase=650; } }));
+    d.nd2 = 1;
+  }
+  if(!d.ntd1){   // ajout de NTD (Night Training Dive) dans les spécialités
+    d.centers.forEach(ce=>{ if(ce.courseRates && !ce.courseRates.some(r=>String(r.code).toUpperCase()==='NTD')) ce.courseRates.push({group:'Spécialités', code:'NTD', price:1000, days:1, color:'#4a148c'}); });
+    d.ntd1 = 1;
+  }
+  if(!d.crs3){   // nouvelle liste Cours / Spécialités (ordre voulu), AOD -> AOWD, NTD et React Right passent en Cours
+    d.centers.forEach(ce=>{
+      const L = ce.courseRates = ce.courseRates || [];
+      L.forEach(r=>{ if(r.code==='AOD' && !L.some(x=>x.code==='AOWD')){ r.code='AOWD'; (d.courses||[]).forEach(c=>{ if(c.code==='AOD' && (c.ce||ce.id)===ce.id) c.code='AOWD'; }); } });
+      DEFAULT_COURSES.forEach(def=>{ const r=L.find(x=>x.code===def.code); if(r) r.group=def.group; else L.push({...def}); });
+      const order = DEFAULT_COURSES.map(x=>x.code), pos = r => { const i=order.indexOf(r.code); return (r.group==='Spécialités'?1000:0) + (i<0?500:i); };
+      L.sort((a,b)=>pos(a)-pos(b));
+    });
+    d.crs3 = 1;
+  }
+  if(!d.pl1){   // prix clients La Tortue (flyer nov. 2026)
+    const P = {OWD:['Open Water Diver',21000,3,6,''], AOWD:['Advanced Open Water Diver',17000,2,5,''], NTD:['Night Training Dive',2900,'',1,'For divers without night dive experience'],
+      Rescue:['Rescue Diver',19500,'','',''], 'React Right':['React Right',8500,'','',''], 'Rescue + React Right':['Rescue Diver Pack (Rescue + React Right)',25000,3,4,''],
+      DM:['Divemaster','','','',''], TS:['Try Scuba',3000,'½',1,'No experience required · photos & videos +2,000'], Refresh:['Refresh',2700,'','','After an extended time without diving'],
+      Deep:['Deep Diving',14000,2,3,''], Nitrox:['Enriched Air Nitrox',8500,1,1,''],
+      'Night & Visibility':['Night & Visibility','','',2,''], 'Perfect Buoyancy':['Perfect Buoyancy','','',2,''], 'Computer Diving':['Computer Diving','','','','Théorie 3 à 6 h'], Navigation:['Navigation','','',2,'']};
+    d.centers.forEach(ce=>{
+      const tortue = /tortue/i.test(ce.name||'');
+      (ce.courseRates||[]).forEach(r=>{ const v = tortue && P[r.code]; if(r.cname===undefined){ r.cname = v ? v[0] : r.code; } if(v && r.cp===undefined){ r.cp=v[1]; r.cdays=v[2]; r.cdives=v[3]; r.cnote=v[4]; } });
+      if(!ce.extras) ce.extras = tortue ? [
+        {name:'Fun Dive', price:1900, plus:false, note:'For certified divers'},
+        {name:'Night Dive', price:2200, plus:false, note:'For certified divers with night dive experience'},
+        {name:'Apo Island Trip', price:6200, plus:false, note:'3 dives, meal included · cut-off time 5pm'},
+        {name:'Private Guide Coastal', price:500, plus:true, note:'Per dive · ideal for photographers'},
+        {name:'Private Guide Apo', price:2500, plus:true, note:'Per trip'},
+        {name:'Nitrox tank / 15 L air tank', price:200, plus:true, note:''}] : [];
+      if(ce.pkgNote===undefined) ce.pkgNote = tortue ? 'Package rates: 5% off for 6+ dives · 10% off for 12+ dives' : '';
+      if(ce.inclNote===undefined) ce.inclNote = tortue ? 'Prices include marine fees, gear, divemaster/instructor & transportation to the dive site.' : '';
+    });
+    d.pl1 = 1;
+  }
+  if(!d.pl2){   // durées données par Benjamin (déc. 2026)
+    const U = {'Night & Visibility':{cdives:2}, 'Perfect Buoyancy':{cdives:2}, Navigation:{cdives:2}, 'Computer Diving':{cnote:'Théorie 3 à 6 h'}};
+    d.centers.forEach(ce=>(ce.courseRates||[]).forEach(r=>{ const u=U[r.code]; if(u) Object.keys(u).forEach(k=>{ if(r[k]===undefined||r[k]==='') r[k]=u[k]; }); }));
+    d.pl2 = 1;
+  }
   if(!d.courses) d.courses = [];
   if(!d.notes) d.notes = {};
   if(!d.students) d.students = [];
@@ -446,7 +530,8 @@ const rateOf = (n,ce) => centerOf(ce||db.active).rates.find(x=>x.name===n);
 const cRateOf = (c,ce) => centerOf(ce||db.active).courseRates.find(x=>x.code===c);
 function diveAmount(dv){
   const r = rateOf(dv.act,dv.ce); if(!r || !dv.divers) return 0;
-  return Number(r.base) + Number(r.extra) * Math.max(0, dv.divers - Math.max(1, Number(r.incl))) + Number(r.bonus||0) * dv.divers;
+  const base = (dv.out && Number(r.outBase)) ? Number(r.outBase) : Number(r.base);
+  return base + Number(r.extra) * Math.max(0, dv.divers - Math.max(1, Number(r.incl))) + Number(r.bonus||0) * dv.divers;
 }
 const courseAmount = c => (cRateOf(c.code,c.ce)?.price||0) * (c.students||0);
 const courseEnd = c => addDays(c.start, Math.max(1,c.days||1)-1);
@@ -538,11 +623,11 @@ function tab(t){
   view = t;
   document.getElementById('v-home').classList.add('hidden');
   document.querySelector('nav.tabs').classList.remove('hidden');
-  ['plan','compta','stats','students','set'].forEach(x=>{
+  ['plan','compta','stats','students','prices','set'].forEach(x=>{
     document.getElementById('v-'+x).classList.toggle('hidden', x!==t);
     document.getElementById('t-'+x).classList.toggle('on', x===t);
   });
-  const nh = ['set','stats','students'].includes(t);
+  const nh = ['set','stats','students','prices'].includes(t);
   document.querySelector('header').classList.toggle('hidden', nh);
   document.body.classList.toggle('nohead', nh);
   document.body.classList.remove('home');
@@ -550,7 +635,7 @@ function tab(t){
 }
 function showHome(){
   view = 'home';
-  ['plan','compta','stats','students','set'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  ['plan','compta','stats','students','prices','set'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-home').classList.remove('hidden');
   document.querySelector('nav.tabs').classList.add('hidden');
   document.querySelector('header').classList.add('hidden');
@@ -566,11 +651,64 @@ function refresh(){
   applyTheme(); updBadge(); autoCerts();
   document.getElementById('mtitle').textContent = cur.toLocaleDateString(LOC(),{month:'long',year:'numeric'});
   if(view==='home') document.getElementById('hsub').textContent = new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
-  if(view==='plan') renderPlan(); if(view==='compta') renderCompta(); if(view==='stats') renderStats(); if(view==='students') renderStudents(); if(view==='set') renderRates();
+  if(view==='plan') renderPlan(); if(view==='compta') renderCompta(); if(view==='stats') renderStats(); if(view==='students') renderStudents(); if(view==='set') renderRates(); if(view==='prices') renderPrices();
 }
 function monthInfo(){
   const y=cur.getFullYear(), m=cur.getMonth();
   return {y, m, nDays:new Date(y,m+1,0).getDate(), offset:(new Date(y,m,1).getDay()+6)%7};
+}
+
+
+// ---------- PRIX CLIENTS (par dive center) ----------
+let pEdit = false;
+function togglePEdit(){ pEdit = !pEdit; renderPrices(); }
+const plDur = r => { const a=[]; if(r.cdays!==''&&r.cdays!=null) a.push(r.cdays+' '+tr((r.cdays==1||r.cdays==='½')?'dayW':'daysW')); if(r.cdives) a.push(nW(+r.cdives,'dive','dives')); return a.join(' · '); };
+const plPrice = (v,plus) => (v===''||v==null) ? null : (plus?'+ ':'')+fmt(v)+' '+CUR();
+function renderPrices(){
+  const ce = ACT();
+  document.getElementById('plCenter').textContent = ce.name;
+  document.getElementById('plCur').textContent = tr('plSub', CUR());
+  document.getElementById('plEditBtn').textContent = pEdit ? tr('plDone') : tr('plEdit');
+  const num = (v,on,ph) => `<input type="${ph==='½'?'text':'number'}" inputmode="${ph==='½'?'text':'numeric'}" value="${esc(v??'')}" placeholder="${ph||''}" onchange="${on}">`;
+  const grp = g => {
+    const L = db.courseRates.map((r,i)=>({r,i})).filter(({r})=>(r.group==='Spécialités'?'Spécialités':'Courses')===g);
+    const rows = L.map(({r,i})=>{
+      const pr = plPrice(r.cp), sub = [plDur(r), r.cnote].filter(Boolean).join(' · ');
+      if(!pEdit) return `<div class="pl-row"><i class="pl-bar" style="background:${r.color}"></i><div class="pl-main"><div class="pl-name">${esc(r.cname||r.code)}</div>${sub?`<div class="pl-sub">${esc(sub)}</div>`:''}</div><div class="pl-price ${pr?'':'na'}">${pr||tr('plTbd')}</div></div>`;
+      return `<div class="pl-row" style="display:block"><b>${esc(r.code)}</b>
+        <label>${tr('plName')}</label><input value="${esc(r.cname||'')}" onchange="setCP(${i},'cname',this.value)">
+        <div class="pl-edit"><div><label>${tr('plPriceL')} (${CUR()})</label>${num(r.cp,`setCP(${i},'cp',this.value===''?'':+this.value)`)}</div><div><label>${tr('lDays')}</label>${num(r.cdays,`setCP(${i},'cdays',this.value.trim())`,'½')}</div><div><label>${tr('plDives')}</label>${num(r.cdives,`setCP(${i},'cdives',this.value===''?'':+this.value)`)}</div></div>
+        <label>${tr('plNoteL')}</label><input value="${esc(r.cnote||'')}" onchange="setCP(${i},'cnote',this.value)"></div>`;
+    }).join('');
+    return `<div class="card"><h2 class="pl-sec">${g==='Spécialités'?'⭐':'🎓'} ${gName(g)}</h2>${rows||`<p class="small">${tr('noData')}</p>`}</div>`;
+  };
+  const ex = ce.extras||[];
+  const exRows = ex.map((x,i)=>{
+    const pr = plPrice(x.price,x.plus);
+    if(!pEdit) return `<div class="pl-row"><div class="pl-main"><div class="pl-name">${esc(x.name)}</div>${x.note?`<div class="pl-sub">${esc(x.note)}</div>`:''}</div><div class="pl-price ${pr?'':'na'}">${pr||tr('plTbd')}</div></div>`;
+    return `<div class="pl-row" style="display:block"><div class="row"><input value="${esc(x.name)}" onchange="setEx(${i},'name',this.value)"><button class="danger mini" onclick="delEx(${i})" aria-label="${tr('del')}">✕</button></div>
+      <div class="pl-edit" style="grid-template-columns:1fr 1fr"><div><label>${tr('plPriceL')} (${CUR()})</label>${num(x.price,`setEx(${i},'price',this.value===''?'':+this.value)`)}</div><div><label>&nbsp;</label><label class="trbox ok" style="margin:6px 0 0"><input type="checkbox" ${x.plus?'checked':''} onchange="setEx(${i},'plus',this.checked)"> ${tr('plSupp')}</label></div></div>
+      <label>${tr('plNoteL')}</label><input value="${esc(x.note||'')}" onchange="setEx(${i},'note',this.value)"></div>`;
+  }).join('');
+  const notes = pEdit
+    ? `<div class="card"><label>${tr('plPkg')}</label><textarea rows="2" onchange="setCeNote('pkgNote',this.value)">${esc(ce.pkgNote||'')}</textarea><label>${tr('plIncl')}</label><textarea rows="2" onchange="setCeNote('inclNote',this.value)">${esc(ce.inclNote||'')}</textarea></div>`
+    : ((ce.pkgNote||ce.inclNote) ? `<div class="card pl-note">${ce.pkgNote?`<b>${esc(ce.pkgNote)}</b><br>`:''}${esc(ce.inclNote||'')}</div>` : '');
+  document.getElementById('plBody').innerHTML = grp('Courses') + grp('Spécialités') +
+    `<div class="card"><h2 class="pl-sec">🤿 ${tr('plExtras')}</h2>${exRows||`<p class="small">${tr('noData')}</p>`}${pEdit?`<button class="ghost" style="margin-top:8px" onclick="addEx()">${tr('plAddEx')}</button>`:''}</div>` + notes;
+}
+function setCP(i,f,v){ db.courseRates[i][f]=v; save(); renderPrices(); }
+function setEx(i,f,v){ ACT().extras[i][f]=v; save(); renderPrices(); }
+function addEx(){ const ce=ACT(); (ce.extras=ce.extras||[]).push({name:tr('plNewEx'),price:'',plus:false,note:''}); save(); renderPrices(); }
+async function delEx(i){ const ce=ACT(); if(await ask(tr('askDel',ce.extras[i].name))){ ce.extras.splice(i,1); save(); renderPrices(); } }
+function setCeNote(f,v){ ACT()[f]=v.trim(); save(); }
+async function copyPrices(){
+  const ce=ACT(), line=(n,p,sub)=>`• ${n} — ${p||tr('plTbd')}${sub?` (${sub})`:''}`;
+  const sec = g => db.courseRates.filter(r=>(r.group==='Spécialités'?'Spécialités':'Courses')===g).map(r=>line(r.cname||r.code, plPrice(r.cp), [plDur(r),r.cnote].filter(Boolean).join(' · '))).join('\n');
+  let t = `*${ce.name}*\n\n*🎓 ${gName('Courses')}*\n${sec('Courses')}\n\n*⭐ ${gName('Spécialités')}*\n${sec('Spécialités')}`;
+  if((ce.extras||[]).length) t += `\n\n*🤿 ${tr('plExtras')}*\n` + ce.extras.map(x=>line(x.name, plPrice(x.price,x.plus), x.note)).join('\n');
+  if(ce.pkgNote) t += `\n\n${ce.pkgNote}`; if(ce.inclNote) t += `\n${ce.inclNote}`;
+  try{ await navigator.clipboard.writeText(t); say(tr('plCopied')); }
+  catch(e){ document.getElementById('plCopyBox').value = t; document.getElementById('plCopyWrap').classList.remove('hidden'); }
 }
 
 // ---------- PLANNING ----------
@@ -614,23 +752,26 @@ function renderDay(){ clearTimeout(_t_renderDay); _t_renderDay=setTimeout(_rende
 function _renderDay(){
   // cours en cours ce jour
   const cs = coursesOn(openK);
-  document.getElementById('dCourses').innerHTML = cs.map(c=>{
+  const grpOf = c => cRateOf(c.code,c.ce)?.group==='Spécialités' ? 'Spécialités' : 'Courses';
+  const item = c=>{
     const i = db.courses.indexOf(c), dayN = Math.round((toDate(openK)-toDate(c.start))/864e5)+1;
     const cen = centerOf(c.ce), tag = db.centers.length>1 ? ` <small style="color:${cen.color}">● ${esc(cen.name)}</small>` : '';
-    const codeOpts = C_GROUPS.map(g=>`<optgroup label="${gName(g)}">`+cen.courseRates.filter(r=>r.group===g).map(r=>`<option ${r.code===c.code?'selected':''}>${esc(r.code)}</option>`).join('')+'</optgroup>').join('');
+    const codeOpts = cen.courseRates.filter(r=>(r.group==='Spécialités'?'Spécialités':'Courses')===grpOf(c)).map(r=>`<option ${r.code===c.code?'selected':''}>${esc(r.code)}</option>`).join('');
     return `<div class="item" style="border-left:4px solid ${cRateOf(c.code,c.ce)?.color||'#555'}">
       <div class="hd"><span>${esc(c.code)} · ${tr('dayN',dayN,c.days||1)}${tag}</span><span class="price">${fmt(courseAmount(c))} ${cen.cur}</span></div>
       <div class="small">${tr('fromTo',dLabel(c.start),dLabel(courseEnd(c)))}${courseEnd(c)!==openK?tr('commOn',dLabel(courseEnd(c))):''}</div>
       <div class="cols" style="--n:3">
-        <div><label>${tr('lCourse')}</label><select onchange="updC(${i},'code',this.value)">${codeOpts}</select></div>
+        <div><label>${tr(grpOf(c)==='Spécialités'?'lSpe':'lCourse')}</label><select onchange="updC(${i},'code',this.value)">${codeOpts}</select></div>
         <div><label>${tr('lStudents')}</label><select onchange="updC(${i},'students',+this.value)">${numOpts(10,c.students)}</select></div>
         <div><label>${tr('lDays')}${cRateOf(c.code,c.ce)&&!cRateOf(c.code,c.ce).days?tr('approx'):''}</label><input type="number" min="1" inputmode="numeric" value="${c.days||''}" onchange="updC(${i},'days',Math.max(1,+this.value||1))"></div>
       </div>
       ${peopleBlock('c',i,c)}
       <label>${tr('lNote')}</label><input value="${esc(c.note)}" onchange="updC(${i},'note',this.value)">
-      <button class="danger" style="margin-top:8px" onclick="delCourse(${i})">${tr('delCourse')}</button>
+      <button class="danger" style="margin-top:8px" onclick="delCourse(${i})">${tr(grpOf(c)==='Spécialités'?'delSpe':'delCourse')}</button>
     </div>`;
-  }).join('') || `<p class="small">${tr('noCourseDay')}</p>`;
+  };
+  document.getElementById('dCourses').innerHTML = cs.filter(c=>grpOf(c)==='Courses').map(item).join('') || `<p class="small">${tr('noCourseOnly')}</p>`;
+  document.getElementById('dSpe').innerHTML = cs.filter(c=>grpOf(c)==='Spécialités').map(item).join('') || `<p class="small">${tr('noSpeDay')}</p>`;
   // plongées
   const list = db.days[openK]||[];
   const actOpts = (sel,ce) => { const rs=centerOf(ce).rates; return [...new Set(rs.map(r=>r.group))].map(g=>`<optgroup label="${esc(g)}">`+rs.filter(r=>r.group===g).map(r=>`<option ${r.name===sel?'selected':''}>${esc(r.name)}</option>`).join('')+'</optgroup>').join(''); };
@@ -644,6 +785,7 @@ function _renderDay(){
         <div class="step" aria-label="${tr('lDivers')}"><button onclick="stepDivers(${i},-1)">−</button><b>${d.divers}</b><button onclick="stepDivers(${i},1)">+</button></div>
       </div>
       <div class="small" style="text-align:right;margin-top:2px">${nW(d.divers,'diver','divers')}</div>
+      ${Number(rateOf(d.act,d.ce)?.outBase) ? `<label class="trbox ok"><input type="checkbox" ${d.out?'checked':''} onchange="upd(${i},'out',this.checked)"> Outside Dauin</label>` : ''}
       <input list="sites" autocomplete="off" value="${esc(d.site)}" placeholder="Dive site · ${tr('sitePh')}" onchange="upd(${i},'site',this.value)" style="margin-top:6px">
       <button class="ghost mini" style="margin-top:8px" onclick="togglePeople(${i})">👤 ${tr('names')}${np?` (${np})`:''} ${open?'▴':'▾'}</button>
       ${open ? peopleBlock('d',i,d) : ''}
@@ -744,8 +886,9 @@ function fillSites(){                  // sites déjà utilisés, les plus fréq
   const fav = ACT().favs||[];
   document.getElementById('sites').innerHTML = Object.keys(n).sort((a,b)=>(fav.includes(b)-fav.includes(a)) || n[b]-n[a]).map(s=>`<option value="${esc(s)}">`).join('');
 }
-function addCourse(){
-  const r = db.courseRates[0];
+function addCourse(g){
+  const r = db.courseRates.find(x=>(x.group==='Spécialités'?'Spécialités':'Courses')===(g||'Courses')) || db.courseRates[0];
+  if(!r) return;
   db.courses.push({id:Date.now(), ce:db.active, code:r.code, start:openK, days:r.days||1, students:1, note:''});
   save(); renderDay();
   if(!r.days) updC(db.courses.length-1,'code',r.code);
@@ -1048,7 +1191,8 @@ function _renderRates(){
         <div><label>${tr('lIncl')}</label><input type="number" inputmode="numeric" min="1" value="${r.incl}" onchange="setRate(${i},'incl',+this.value);renderRates()"></div>
         <div><label>${tr('lBonus')}</label><input type="number" inputmode="numeric" value="${r.bonus||0}" onchange="setRate(${i},'bonus',+this.value);renderRates()"></div>
       </div>
-      <p class="small" style="margin:6px 0 0">${tr('ex')} ${[1,2,3,4].map(n=>n+' '+tr('plAbbr')+' = '+fmt(diveAmount({act:r.name,divers:n}))).join(' · ')}</p>
+      <label>${tr('lOutBase')}</label><input type="number" inputmode="numeric" value="${r.outBase||''}" placeholder="—" onchange="setRate(${i},'outBase',this.value?+this.value:0);renderRates()">
+      <p class="small" style="margin:6px 0 0">${tr('ex')} ${[1,2,3,4].map(n=>n+' '+tr('plAbbr')+' = '+fmt(diveAmount({act:r.name,divers:n}))).join(' · ')}${Number(r.outBase)?` · Outside Dauin : ${[1,2,3].map(n=>n+' '+tr('plAbbr')+' = '+fmt(diveAmount({act:r.name,divers:n,out:true}))).join(' · ')}`:''}</p>
     </div>`).join('');
 }
 function toggleFav(i){ const a=ACT(), s=db.sites[i]; a.favs=a.favs||[]; a.favs = a.favs.includes(s) ? a.favs.filter(x=>x!==s) : [...a.favs,s]; save(); renderRates(); }
