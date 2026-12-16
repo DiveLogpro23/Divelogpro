@@ -595,7 +595,7 @@ function load(){
   }
   if(!d.pl1){   // prix clients La Tortue (flyer nov. 2026)
     const P = {OWD:['Open Water Diver',21000,3,6,''], AOWD:['Advanced Open Water Diver',17000,2,5,''], NTD:['Night Training Dive',2900,'',1,'For divers without night dive experience'],
-      Rescue:['Rescue Diver',19500,3,4,''], 'React Right':['React Right',8500,'','',''], 'Rescue + React Right':['Rescue Diver Pack (Rescue + React Right)',25000,3,4,''],
+      Rescue:['Rescue Diver',19500,3,4,''], 'React Right':['React Right',8500,'1 day of training','No dives',''], 'Rescue + React Right':['Rescue Diver Pack (Rescue + React Right)',25000,3,4,''],
       DM:['Divemaster',67500,'','',''], TS:['Try Scuba',3000,'½',1,'photos & videos +2,000'], Refresh:['Refresh',2700,'','','After an extended time without diving'],
       Deep:['Deep Diving',14000,2,3,''], Nitrox:['Enriched Air Nitrox',8500,1,'','(1 dive optional)'],
       'Night & Visibility':['Night & Visibility','','',2,''], 'Perfect Buoyancy':['Perfect Buoyancy','','',2,''], 'Computer Diving':['Computer Diving','','','','Theory 3 to 6 h'], Navigation:['Navigation','','',2,'']};
@@ -692,6 +692,8 @@ function load(){
       if(v[2]!==null) r.cdays = v[2]; }));
     d.spe3 = 1;
   }
+  if(!d.rr2){ d.centers.forEach(ce=>(ce.courseRates||[]).forEach(r=>{ if(r.code==='React Right'){ r.days=1; r.cdives='No dives'; r.cdays='1 day of training'; } })); d.rr2=1; d.rr1=1; }
+  if(!d.rr1){ d.centers.forEach(ce=>(ce.courseRates||[]).forEach(r=>{ if(r.code==='React Right'){ r.days=1; if(r.cdays===''||r.cdays==null) r.cdays=1; } })); d.rr1=1; }
   if(!d.dm1){ d.centers.forEach(ce=>{ if(!/tortue/i.test(ce.name||'')) return; const r=(ce.courseRates||[]).find(x=>x.code==='DM'); if(r && (r.cp===''||r.cp==null)) r.cp=67500; }); d.dm1=1; }
   if(!d.ts2){ d.centers.forEach(ce=>(ce.courseRates||[]).forEach(r=>{ if(r.code==='TS' && r.cnote==='No experience required · photos & videos +2,000') r.cnote='photos & videos +2,000'; })); d.ts2=1; }
   if(!d.courses) d.courses = [];
@@ -913,7 +915,7 @@ function renderPrices(){
   document.getElementById('plEditBtn').textContent = pEdit ? tr('plDone') : tr('plEdit');
   const num = (v,on,ph) => `<input type="${ph==='½'?'text':'number'}" inputmode="${ph==='½'?'text':'numeric'}" value="${esc(v??'')}" placeholder="${ph||''}" onchange="${on}">`;
   const grp = g => {
-    const L = db.courseRates.map((r,i)=>({r,i})).filter(({r})=>(r.group==='Spécialités'?'Spécialités':'Courses')===g && (pEdit || g!=='Spécialités' || (r.cp!=='' && r.cp!=null)));
+    const L = db.courseRates.map((r,i)=>({r,i})).filter(({r})=>(r.group==='Spécialités'?'Spécialités':'Courses')===g);
     const one = ({r,i})=>{
       const pr = plPrice(r.cp), sub = plSub(r), hdr='';
       if(!pEdit) return hdr+`<div class="pl-row"><i class="pl-bar" style="background:${r.color}"></i><div class="pl-main"><div class="pl-name">${esc(r.cname||r.code)}</div>${sub?`<div class="pl-sub">${sub.split(' · ').map(x=>`<span style="white-space:nowrap">${esc(x)}</span>`).join(' · ')}</div>`:''}</div><div class="pl-price ${pr?'':'na'}">${pr||EN('plTbd')}</div></div>`;
