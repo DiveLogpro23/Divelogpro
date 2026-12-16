@@ -113,18 +113,19 @@
   .langmenu{position:absolute;top:44px;right:0;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:6px;display:flex;flex-direction:column;gap:4px;z-index:6}
   .langmenu button{background:none;color:var(--ink);text-align:left;font-size:16px;padding:10px 16px}
   .langmenu button.on{background:#e6eef4;font-weight:700}
-  .htitle{text-align:center;color:#fff;font-size:34px;font-weight:800;letter-spacing:.5px;margin:28px 0 6px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
-  .hsub{text-align:center;color:#cfe6f5;font-size:14px;margin-bottom:30px;text-transform:capitalize}
-  .apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;max-width:330px;margin:auto}
-  .app{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:9px;color:#fff;font-size:15px;font-weight:700}
-  .app .ic{width:128px;height:128px;border-radius:32px;display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
-  .app .ic svg{width:92px;height:92px}
-  .app5{grid-column:1 / -1}
+  .htitle{text-align:center;color:#fff;font-size:min(30px,4.2dvh);font-weight:800;letter-spacing:.5px;margin:min(22px,2.5dvh) 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  .hsub{text-align:center;color:#cfe6f5;font-size:14px;margin-bottom:min(30px,3.5dvh);text-transform:capitalize}
+  #v-home{--ic:min(72px, 9vh, 9dvh, 19vw)}
+  .apps{display:flex;flex-wrap:wrap;justify-content:center;gap:min(22px,2.6dvh) 18px;max-width:330px;margin:auto}
+  .app{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:600;width:88px;min-height:0}
+  .app .ic{width:var(--ic);height:var(--ic);border-radius:calc(var(--ic)*.28);display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+  .app .ic svg{width:calc(var(--ic)*.7);height:calc(var(--ic)*.7)}
+
   .app:active .ic,.setbtn:active .ic{transform:scale(.94)}
-  .app span,.setbtn span{text-shadow:0 1px 4px rgba(0,0,0,.5)}
-  .setbtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:700}
-  .setbtn .ic{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.35)}
-  .setbtn .ic svg{width:52px;height:52px}
+  .app span,.setbtn span{text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 8px rgba(0,0,0,.5)}
+  .setbtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:12px;font-weight:600;min-height:0}
+  .setbtn .ic{width:calc(var(--ic)*.82);height:calc(var(--ic)*.82);border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--pri),var(--pri2));border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .setbtn .ic svg{width:66%;height:66%}
   body:not(.home) .setbtn{display:none}
 </style>
 <section id="v-home" class="hidden">
